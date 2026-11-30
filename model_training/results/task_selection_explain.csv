@@ -1,0 +1,26 @@
+task,selected,single_auc,auc_rank,single_accuracy,most_similar_selected,corr,stability,reason
+23,True,0.8683080808080806,1,0.7793478260869564,9,0.41446191071747396,1.0,single-task ROC-AUC rank 1 (0.868); inside the top-5
+25,True,0.8542929292929292,2,0.7793478260869564,17,0.4536440820282347,1.0,single-task ROC-AUC rank 2 (0.854); inside the top-5
+17,True,0.8507575757575758,3,0.8134057971014492,25,0.4536440820282347,0.6,single-task ROC-AUC rank 3 (0.851); inside the top-5
+9,True,0.847979797979798,4,0.8231884057971014,17,0.43252847978863235,0.8,single-task ROC-AUC rank 4 (0.848); inside the top-5
+15,True,0.8364898989898988,5,0.7804347826086956,17,0.3871650645928125,0.8,single-task ROC-AUC rank 5 (0.836); inside the top-5
+19,False,0.8352272727272728,6,0.719927536231884,15,0.3788304604694126,1.0,"single-task ROC-AUC rank 6 (0.835); outside the top-5; k chosen by repeated CV ROC-AUC: k=3: 0.917, k=5: 0.953, k=8: 0.936, k=10: 0.935, k=12: 0.929, k=15: 0.936, k=20: 0.948; often chosen in outer folds: narrowly excluded"
+7,False,0.8323232323232324,7,0.7115942028985507,9,0.45386619254741367,0.8,single-task ROC-AUC rank 7 (0.832); outside the top-5; often chosen in outer folds: narrowly excluded
+8,False,0.8261363636363634,8,0.7460144927536232,9,0.4477712199873438,0.4,single-task ROC-AUC rank 8 (0.826); outside the top-5
+21,False,0.8195707070707071,9,0.7623188405797101,17,0.31977873145708424,0.4,single-task ROC-AUC rank 9 (0.820); outside the top-5
+5,False,0.814520202020202,10,0.7376811594202899,15,0.4396865417125956,0.6,single-task ROC-AUC rank 10 (0.815); outside the top-5; often chosen in outer folds: narrowly excluded
+24,False,0.7969696969696971,11,0.6778985507246378,23,0.2738923146851298,0.2,single-task ROC-AUC rank 11 (0.797); outside the top-5
+6,False,0.795580808080808,12,0.7043478260869566,9,0.49342335751014643,0.6,single-task ROC-AUC rank 12 (0.796); outside the top-5; often chosen in outer folds: narrowly excluded
+10,False,0.7789141414141414,13,0.6956521739130433,17,0.5875858737513573,0.4,single-task ROC-AUC rank 13 (0.779); outside the top-5
+2,False,0.7755050505050505,14,0.7126811594202899,25,0.4318950391766935,0.4,single-task ROC-AUC rank 14 (0.776); outside the top-5
+20,False,0.7680555555555556,15,0.6949275362318841,25,0.5058300821613282,0.0,single-task ROC-AUC rank 15 (0.768); outside the top-5
+16,False,0.7665404040404041,16,0.6952898550724638,17,0.390145486704009,0.6,single-task ROC-AUC rank 16 (0.767); outside the top-5; often chosen in outer folds: narrowly excluded
+13,False,0.7650252525252526,17,0.7221014492753624,17,0.5465690657076724,0.4,single-task ROC-AUC rank 17 (0.765); outside the top-5
+22,False,0.7616161616161616,18,0.7206521739130435,25,0.2227032624769547,0.2,single-task ROC-AUC rank 18 (0.762); outside the top-5
+4,False,0.7381313131313132,19,0.6695652173913043,25,0.3135157890655009,0.4,single-task ROC-AUC rank 19 (0.738); outside the top-5
+14,False,0.7160353535353534,20,0.6528985507246376,25,0.11081232030610141,0.0,single-task ROC-AUC rank 20 (0.716); outside the top-5
+12,False,0.7063131313131313,21,0.6873188405797102,17,0.2656535956256747,0.2,single-task ROC-AUC rank 21 (0.706); outside the top-5
+11,False,0.6978535353535353,22,0.6271739130434784,17,0.11546705565011979,0.2,single-task ROC-AUC rank 22 (0.698); outside the top-5
+18,False,0.6944444444444444,23,0.6264492753623189,17,0.08601498879158609,0.0,single-task ROC-AUC rank 23 (0.694); outside the top-5
+1,False,0.6829545454545455,24,0.6688405797101449,23,0.24790406055138242,0.0,single-task ROC-AUC rank 24 (0.683); outside the top-5
+3,False,0.662121212121212,25,0.6014492753623188,25,0.33370782213123457,0.0,single-task ROC-AUC rank 25 (0.662); outside the top-5
