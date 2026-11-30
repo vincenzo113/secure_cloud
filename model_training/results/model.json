@@ -1,7 +1,7 @@
 {
  "format_version": 1,
  "model_version": "v1",
- "created": "2026-11-30 19:25:30",
+ "created": "2026-11-30 19:46:31",
  "model": {
   "type": "SVC",
   "kernel": "rbf",
@@ -7941,6 +7941,7 @@
   "cv_roc_auc": 0.9695707070707071,
   "cv_accuracy_std": 0.06305388886223533,
   "nested_cv_accuracy": 0.8902173913043478,
+  "nested_cv_roc_auc": 0.9506313131313131,
   "holdout_accuracy": 0.7307692307692307,
   "holdout_balanced_accuracy": 0.7307692307692308,
   "holdout_precision": 0.7142857142857143,
@@ -7963,8 +7964,8 @@
   "kernel": "rbf"
  },
  "task_selection": {
-  "strategy": "topk_auc",
-  "model": "SVM(kernel=linear, C=0.1)",
+  "method": "top-k by single-task ROC-AUC",
+  "k": 5,
   "k_curve_roc_auc": {
    "3": 0.9165824915824915,
    "5": 0.9525252525252523,

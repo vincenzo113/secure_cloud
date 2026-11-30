@@ -1,4 +1,0 @@
-Model,F1-Score,Accuracy
-SVM - all 25 tasks,0.8064516129032258,0.7692307692307693
-"selection model SVM(kernel=linear, C=0.1) - all 25 tasks",0.7857142857142857,0.7692307692307693
-SVM v1 - 5 selected tasks,0.7407407407407407,0.7307692307692307

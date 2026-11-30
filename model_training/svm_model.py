@@ -41,19 +41,12 @@ def build_svm_pipeline(**svc_params):
 
 
 def make_sel_model():
-    """Fast, fixed model used inside the greedy task selection (thousands of fits)."""
-    if config.SEL_MODEL_NAME == "svm":
-        return build_svm_pipeline(**config.SEL_SVM_PARAMS)
-    if config.SEL_MODEL_NAME == "logreg":
-        return Pipeline([("scaler", StandardScaler()),
-                         ("clf", LogisticRegression(C=config.SEL_LOGREG_C, max_iter=5000))])
-    raise ValueError(f"Unknown SEL_MODEL_NAME: {config.SEL_MODEL_NAME}")
+    """Fast, fixed SVM used to score the tasks during the selection."""
+    return build_svm_pipeline(**config.SEL_SVM_PARAMS)
 
 
 def sel_model_label():
-    if config.SEL_MODEL_NAME == "svm":
-        return "SVM(" + ", ".join(f"{k}={v}" for k, v in config.SEL_SVM_PARAMS.items()) + ")"
-    return f"LogReg(C={config.SEL_LOGREG_C})"
+    return "SVM(" + ", ".join(f"{k}={v}" for k, v in config.SEL_SVM_PARAMS.items()) + ")"
 
 
 def get_scoring():

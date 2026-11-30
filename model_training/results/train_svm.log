@@ -27,108 +27,45 @@ fold
 4        95       47       48   23     12     11
 5        95       48       47   23     11     12
 
-5. Task selection - strategy topk_auc, selection model SVM(kernel=linear, C=0.1)
-================================================================================
-single-task scores: 1s
-WP1 greedy forward path (diagnostic):
-step  1  +task  9  accuracy=0.823  gain=+0.323  OK
-step  2  +task 19  accuracy=0.863  gain=+0.040  OK
-step  3  +task 25  accuracy=0.915  gain=+0.052  OK
-step  4  +task 16  accuracy=0.916  gain=+0.000  -
-step  5  +task  4  accuracy=0.907  gain=-0.008  -
-step  6  +task  8  accuracy=0.933  gain=+0.018  OK
-step  7  +task 22  accuracy=0.942  gain=+0.009  OK
-step  8  +task 14  accuracy=0.941  gain=-0.000  -
-step  9  +task  2  accuracy=0.941  gain=-0.000  -
-step 10  +task 11  accuracy=0.925  gain=-0.017  -
-step 11  +task  5  accuracy=0.916  gain=-0.026  -
-step 12  +task 13  accuracy=0.916  gain=-0.026  -
-step 13  +task 15  accuracy=0.925  gain=-0.017  -
-step 14  +task 23  accuracy=0.933  gain=-0.009  -
-step 15  +task 10  accuracy=0.933  gain=-0.009  -
-step 16  +task 24  accuracy=0.925  gain=-0.017  -
-step 17  +task 17  accuracy=0.924  gain=-0.017  -
-step 18  +task  7  accuracy=0.933  gain=-0.009  -
-step 19  +task  1  accuracy=0.941  gain=-0.000  -
-step 20  +task  6  accuracy=0.933  gain=-0.009  -
-step 21  +task  3  accuracy=0.925  gain=-0.017  -
-step 22  +task 18  accuracy=0.908  gain=-0.034  -
-step 23  +task 20  accuracy=0.908  gain=-0.034  -
-step 24  +task 21  accuracy=0.891  gain=-0.051  -
-step 25  +task 12  accuracy=0.874  gain=-0.068  -
-greedy (full path): 19s -> greedy would select [9, 19, 25]
-selection strategy: topk_auc
-top-k: repeated 3x5-fold CV ROC-AUC per k: {3: 0.917, 5: 0.953, 8: 0.936, 10: 0.935, 12: 0.929, 15: 0.936, 20: 0.948} -> k = 5
-5 tasks selected: [23, 25, 17, 9, 15] -> 90 features
-CV score with the selected tasks (selection model): accuracy 0.891 +/- 0.072, ROC-AUC 0.948
-fold 1: 15 task [23, 25, 9, 7, 12, 8, 5, 21, 19, 16, 15, 6, 13, 17, 2]  acc=0.917 (all 25: 0.875)
-fold 2: 10 task [7, 15, 23, 9, 5, 19, 25, 16, 11, 13]  acc=0.875 (all 25: 0.833)
-fold 3: 10 task [23, 17, 6, 9, 25, 19, 16, 15, 4, 7]  acc=0.833 (all 25: 0.875)
-fold 4: 5 task [25, 23, 10, 19, 22]  acc=0.913 (all 25: 0.957)
-fold 5: 15 task [23, 25, 21, 19, 17, 8, 7, 6, 9, 5, 10, 24, 15, 4, 2]  acc=0.913 (all 25: 0.696)
-nested CV: 11s
-nested accuracy (topk_auc selection + SVM grid search): 0.890 +/- 0.036 | all 25 tasks: 0.847 +/- 0.096
+5. Task selection - top-k by single-task ROC-AUC, scored with SVM(kernel=linear, C=0.1)
+=======================================================================================
 Single-task metrics (5-fold CV):
-      accuracy  precision  recall     f1  roc_auc    std  rank
-task                                                          
-9        0.823      0.921   0.714  0.795    0.848  0.059     1
-17       0.813      0.916   0.695  0.787    0.851  0.022     2
-15       0.780      0.936   0.614  0.727    0.836  0.053     3
-23       0.779      0.841   0.694  0.757    0.868  0.050     4
-25       0.779      0.854   0.677  0.752    0.854  0.033     5
-21       0.762      0.794   0.711  0.742    0.820  0.064     6
-8        0.746      0.850   0.612  0.705    0.826  0.036     7
-5        0.738      0.897   0.541  0.664    0.815  0.065     8
-13       0.722      0.851   0.530  0.647    0.765  0.115     9
-22       0.721      0.717   0.730  0.723    0.762  0.041    10
-19       0.720      0.751   0.679  0.703    0.835  0.045    11
-2        0.713      0.797   0.561  0.655    0.776  0.069    12
-7        0.712      0.742   0.712  0.710    0.832  0.069    13
-6        0.704      0.821   0.526  0.634    0.796  0.067    14
-10       0.696      0.822   0.511  0.624    0.779  0.064    15
-16       0.695      0.791   0.562  0.645    0.767  0.046    16
-20       0.695      0.802   0.539  0.626    0.768  0.081    17
-12       0.687      0.694   0.680  0.683    0.706  0.058    18
-24       0.678      0.760   0.574  0.619    0.797  0.034    19
-4        0.670      0.774   0.476  0.579    0.738  0.067    20
-1        0.669      0.672   0.677  0.672    0.683  0.066    21
-14       0.653      0.663   0.680  0.659    0.716  0.059    22
-11       0.627      0.715   0.509  0.568    0.698  0.030    23
-18       0.626      0.651   0.579  0.595    0.694  0.096    24
-3        0.601      0.700   0.494  0.552    0.662  0.074    25
-Why each task was selected or not:
-      selected  single_auc  auc_rank  single_accuracy   corr  stability                                                                                                                                                                                                                          reason
-task                                                                                                                                                                                                                                                                                                   
-23        True       0.868         1            0.779  0.414        1.0                                                                                                                                                                            single-task ROC-AUC rank 1 (0.868); inside the top-5
-25        True       0.854         2            0.779  0.454        1.0                                                                                                                                                                            single-task ROC-AUC rank 2 (0.854); inside the top-5
-17        True       0.851         3            0.813  0.454        0.6                                                                                                                                                                            single-task ROC-AUC rank 3 (0.851); inside the top-5
-9         True       0.848         4            0.823  0.433        0.8                                                                                                                                                                            single-task ROC-AUC rank 4 (0.848); inside the top-5
-15        True       0.836         5            0.780  0.387        0.8                                                                                                                                                                            single-task ROC-AUC rank 5 (0.836); inside the top-5
-19       False       0.835         6            0.720  0.379        1.0  single-task ROC-AUC rank 6 (0.835); outside the top-5; k chosen by repeated CV ROC-AUC: k=3: 0.917, k=5: 0.953, k=8: 0.936, k=10: 0.935, k=12: 0.929, k=15: 0.936, k=20: 0.948; often chosen in outer folds: narrowly excluded
-7        False       0.832         7            0.712  0.454        0.8                                                                                                                           single-task ROC-AUC rank 7 (0.832); outside the top-5; often chosen in outer folds: narrowly excluded
-8        False       0.826         8            0.746  0.448        0.4                                                                                                                                                                           single-task ROC-AUC rank 8 (0.826); outside the top-5
-21       False       0.820         9            0.762  0.320        0.4                                                                                                                                                                           single-task ROC-AUC rank 9 (0.820); outside the top-5
-5        False       0.815        10            0.738  0.440        0.6                                                                                                                          single-task ROC-AUC rank 10 (0.815); outside the top-5; often chosen in outer folds: narrowly excluded
-24       False       0.797        11            0.678  0.274        0.2                                                                                                                                                                          single-task ROC-AUC rank 11 (0.797); outside the top-5
-6        False       0.796        12            0.704  0.493        0.6                                                                                                                          single-task ROC-AUC rank 12 (0.796); outside the top-5; often chosen in outer folds: narrowly excluded
-10       False       0.779        13            0.696  0.588        0.4                                                                                                                                                                          single-task ROC-AUC rank 13 (0.779); outside the top-5
-2        False       0.776        14            0.713  0.432        0.4                                                                                                                                                                          single-task ROC-AUC rank 14 (0.776); outside the top-5
-20       False       0.768        15            0.695  0.506        0.0                                                                                                                                                                          single-task ROC-AUC rank 15 (0.768); outside the top-5
-16       False       0.767        16            0.695  0.390        0.6                                                                                                                          single-task ROC-AUC rank 16 (0.767); outside the top-5; often chosen in outer folds: narrowly excluded
-13       False       0.765        17            0.722  0.547        0.4                                                                                                                                                                          single-task ROC-AUC rank 17 (0.765); outside the top-5
-22       False       0.762        18            0.721  0.223        0.2                                                                                                                                                                          single-task ROC-AUC rank 18 (0.762); outside the top-5
-4        False       0.738        19            0.670  0.314        0.4                                                                                                                                                                          single-task ROC-AUC rank 19 (0.738); outside the top-5
-14       False       0.716        20            0.653  0.111        0.0                                                                                                                                                                          single-task ROC-AUC rank 20 (0.716); outside the top-5
-12       False       0.706        21            0.687  0.266        0.2                                                                                                                                                                          single-task ROC-AUC rank 21 (0.706); outside the top-5
-11       False       0.698        22            0.627  0.115        0.2                                                                                                                                                                          single-task ROC-AUC rank 22 (0.698); outside the top-5
-18       False       0.694        23            0.626  0.086        0.0                                                                                                                                                                          single-task ROC-AUC rank 23 (0.694); outside the top-5
-1        False       0.683        24            0.669  0.248        0.0                                                                                                                                                                          single-task ROC-AUC rank 24 (0.683); outside the top-5
-3        False       0.662        25            0.601  0.334        0.0                                                                                                                                                                          single-task ROC-AUC rank 25 (0.662); outside the top-5
-CV: all 25 tasks vs selected tasks:
-                                                 n_features  accuracy  precision  recall     f1  roc_auc    std
-selection model - all 25 tasks                        450.0     0.874      0.875   0.883  0.872    0.923  0.052
-selection model - 5 selected tasks (non-nested)        90.0     0.891      0.910   0.865  0.884    0.948  0.072
-topk_auc selection + SVM grid search (nested)           NaN     0.890      0.860   0.933  0.894    0.951  0.036
+      accuracy  precision  recall     f1  roc_auc  roc_auc_std  rank
+task                                                                
+23       0.779      0.841   0.694  0.757    0.868        0.054     1
+25       0.779      0.854   0.677  0.752    0.854        0.052     2
+17       0.813      0.916   0.695  0.787    0.851        0.040     3
+9        0.823      0.921   0.714  0.795    0.848        0.049     4
+15       0.780      0.936   0.614  0.727    0.836        0.072     5
+19       0.720      0.751   0.679  0.703    0.835        0.071     6
+7        0.712      0.742   0.712  0.710    0.832        0.055     7
+8        0.746      0.850   0.612  0.705    0.826        0.085     8
+21       0.762      0.794   0.711  0.742    0.820        0.072     9
+5        0.738      0.897   0.541  0.664    0.815        0.027    10
+24       0.678      0.760   0.574  0.619    0.797        0.031    11
+6        0.704      0.821   0.526  0.634    0.796        0.070    12
+10       0.696      0.822   0.511  0.624    0.779        0.063    13
+2        0.713      0.797   0.561  0.655    0.776        0.032    14
+20       0.695      0.802   0.539  0.626    0.768        0.061    15
+16       0.695      0.791   0.562  0.645    0.767        0.085    16
+13       0.722      0.851   0.530  0.647    0.765        0.087    17
+22       0.721      0.717   0.730  0.723    0.762        0.056    18
+4        0.670      0.774   0.476  0.579    0.738        0.096    19
+14       0.653      0.663   0.680  0.659    0.716        0.077    20
+12       0.687      0.694   0.680  0.683    0.706        0.085    21
+11       0.627      0.715   0.509  0.568    0.698        0.043    22
+18       0.626      0.651   0.579  0.595    0.694        0.028    23
+1        0.669      0.672   0.677  0.672    0.683        0.110    24
+3        0.601      0.700   0.494  0.552    0.662        0.113    25
+choice of k - repeated 3x5-fold CV ROC-AUC: {3: 0.917, 5: 0.953, 8: 0.936, 10: 0.935, 12: 0.929, 15: 0.936, 20: 0.948}
+5 tasks selected: [23, 25, 17, 9, 15] -> 90 features
+Nested CV (task selection + SVM tuning inside every outer fold):
+fold 1: 15 tasks [23, 25, 9, 7, 12, 8, 5, 21, 19, 16, 15, 6, 13, 17, 2]  acc=0.917  auc=0.993
+fold 2: 10 tasks [7, 15, 23, 9, 5, 19, 25, 16, 11, 13]  acc=0.875  auc=0.896
+fold 3: 10 tasks [23, 17, 6, 9, 25, 19, 16, 15, 4, 7]  acc=0.833  auc=0.910
+fold 4:  5 tasks [25, 23, 10, 19, 22]  acc=0.913  auc=0.985
+fold 5: 15 tasks [23, 25, 21, 19, 17, 8, 7, 6, 9, 5, 10, 24, 15, 4, 2]  acc=0.913  auc=0.970
+nested CV accuracy 0.890 +/- 0.036, ROC-AUC 0.951
 
 6. Support Vector Machine - GridSearchCV (C, kernel, gamma)
 ===========================================================
@@ -146,19 +83,19 @@ Grid search results:
    {'C': 0.1, 'gamma': 0.01, 'kernel': 'rbf'}        0.786         0.903      0.698  0.754       0.948            0.101             0.145          0.200      0.141           0.036     8
 {'C': 0.1, 'gamma': 'scale', 'kernel': 'rbf'}        0.743         0.860      0.698  0.717       0.945            0.153             0.185          0.238      0.183           0.035     9
 
-7. Final SVM model v1 - refit on the development set
-====================================================
+7. Final SVM model - refit on the development set
+=================================================
 Final model: Pipeline(steps=[('scaler', StandardScaler()),
                 ('clf', SVC(C=1, gamma=0.01, random_state=42))])
-Training Time: 0.0020
+Training Time: 0.0016
 support vectors: 82 / 118 subjects
 Platt scaling on out-of-fold decision values: a=5.009, b=0.221
 
 8. Hold-out evaluation (once)
 =============================
---- SVM v1 (5 selected tasks) ---
+--- SVM v1 ---
 Accuracy: 73.07692307692307
-Training Time: 0.0020008087158203125
+Training Time: 0.0016183853149414062
 Classification Report:
               precision    recall  f1-score   support
 
@@ -169,60 +106,28 @@ Classification Report:
    macro avg       0.73      0.73      0.73        52
 weighted avg       0.73      0.73      0.73        52
 
-TP 20, FN 6, TN 18, FP 8 -> 38/52 correct; sensitivity 0.769, specificity 0.692
---- SVM (all 25 tasks) ---
-Accuracy: 76.92307692307693
-Training Time: 0.006531238555908203
-Classification Report:
-              precision    recall  f1-score   support
-
- Healthy (H)       0.94      0.58      0.71        26
- Patient (P)       0.69      0.96      0.81        26
-
-    accuracy                           0.77        52
-   macro avg       0.82      0.77      0.76        52
-weighted avg       0.82      0.77      0.76        52
-
 Hold-out metrics:
-                                                          accuracy  balanced_accuracy  precision  recall  specificity     f1  roc_auc    tp   fn    tn    fp
-SVM v1 - 5 selected tasks                                    0.731              0.731      0.714   0.769        0.692  0.741    0.808  20.0  6.0  18.0   8.0
-SVM - all 25 tasks                                           0.769              0.769      0.694   0.962        0.577  0.806    0.899  25.0  1.0  15.0  11.0
-selection model SVM(kernel=linear, C=0.1) - all 25 tasks     0.769              0.769      0.733   0.846        0.692  0.786    0.837  22.0  4.0  18.0   8.0
---- Final Model Performance Comparison ---
-                                                          F1-Score  Accuracy
-Model                                                                       
-SVM - all 25 tasks                                           80.65     76.92
-selection model SVM(kernel=linear, C=0.1) - all 25 tasks     78.57     76.92
-SVM v1 - 5 selected tasks                                    74.07     73.08
+accuracy              0.731
+balanced_accuracy     0.731
+precision             0.714
+recall                0.769
+specificity           0.692
+f1                    0.741
+roc_auc               0.808
+tp                   20.000
+fn                    6.000
+tn                   18.000
+fp                    8.000
+38/52 correct, accuracy Wilson 95% CI [0.597, 0.832]
 
-9. Variance of the estimates
-============================
-SVM v1 - CV development: 0.907 +/- 0.063 (std across 5 folds)
-topk_auc selection + SVM grid search - nested CV: 0.890 +/- 0.036
-SVM v1 - hold-out: 0.731, Wilson 95% CI [0.597, 0.832]; one error = 0.019
-
-10. Export model.json
-=====================
+9. Export model.json
+====================
 saved model.json (196.5 KB)
-OK: decision function from model.json matches sklearn (max |diff| = 6.9e-15) on 118 subjects
-hold-out subjects with confidence < 0.5 (between d=0 and the Platt midpoint): 1
-predict() consistent with section 8:
-          ID class  confidence  prob_P  decision model_version
-index                                                         
-0       id_1     P       0.646   0.646     0.076            v1
-4       id_5     H       0.906   0.094    -0.497            v1
-6       id_7     P       0.993   0.993     0.958            v1
-7       id_8     H       0.885   0.115    -0.452            v1
-8       id_9     P       0.999   0.999     1.381            v1
-10     id_11     P       0.929   0.929     0.470            v1
-11     id_12     P       1.000   1.000     1.590            v1
-15     id_16     P       0.995   0.995     0.996            v1
-23     id_24     P       0.993   0.993     0.959            v1
-28     id_29     P       1.000   1.000     1.595            v1
+OK: model.json reproduces the sklearn decision function (max |diff| = 6.9e-15)
 
 Summary
 =======
 selected tasks (5): [23, 25, 17, 9, 15]
 best hyperparameters: {'C': 1, 'gamma': 0.01, 'kernel': 'rbf'}
-hold-out: {'accuracy': 0.731, 'balanced_accuracy': 0.731, 'precision': 0.714, 'recall': 0.769, 'specificity': 0.692, 'f1': 0.741, 'roc_auc': 0.808, 'tp': 20.0, 'fn': 6.0, 'tn': 18.0, 'fp': 8.0}
-outputs written to C:\Users\silvi\Documents\GitHub\secure_cloud\model_training\results
+hold-out: accuracy 0.731, ROC-AUC 0.808, F1 0.741
+outputs written to C:\Users\silvi\Documents\GitHub\secure_cloud\model_training\results  (test the saved model with: python predict.py)
