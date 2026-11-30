@@ -1,0 +1,18 @@
+# Runtime dependencies (minimal & pinned for Docker Scout / reproducible ML)
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+python-dotenv==1.2.4
+sqlalchemy==2.1.9
+alembic==1.20.1
+psycopg[binary]==3.3.9
+PyJWT==2.15.1
+argon2-cffi==25.1.0
+
+# ML inference & retraining stack (pinned to match model/svm_alzheimer_v1.joblib)
+joblib==1.6.0
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+scipy==1.18.1
