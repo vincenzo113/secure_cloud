@@ -1,0 +1,3164 @@
+{
+ "schema_version": 1,
+ "n_features": 450,
+ "tasks": 25,
+ "features_per_task": 18,
+ "source": {
+  "file": "dataset/data.csv",
+  "sha256": "5497e2daaa8a0c5a975d5f647c1181b8a26447acd296f02765f52aead8224d82",
+  "subjects": 174
+ },
+ "bounds_rule": "lower = 0 if min >= 0 else min - 10*(max-min); upper = max + 10*(max-min)",
+ "columns": [
+  {
+   "name": "air_time1",
+   "min": 65.0,
+   "max": 109965.0,
+   "lower": 0.0,
+   "upper": 1208965.0
+  },
+  {
+   "name": "disp_index1",
+   "min": 1.68e-06,
+   "max": 2.83e-05,
+   "lower": 0.0,
+   "upper": 0.00029449999999999995
+  },
+  {
+   "name": "gmrt_in_air1",
+   "min": 28.73451524,
+   "max": 1168.328276,
+   "lower": 0.0,
+   "upper": 12564.2658836
+  },
+  {
+   "name": "gmrt_on_paper1",
+   "min": 29.93583501,
+   "max": 865.2105219,
+   "lower": 0.0,
+   "upper": 9217.9573908
+  },
+  {
+   "name": "max_x_extension1",
+   "min": 754.0,
+   "max": 18602.0,
+   "lower": 0.0,
+   "upper": 197082.0
+  },
+  {
+   "name": "max_y_extension1",
+   "min": 561.0,
+   "max": 15783.0,
+   "lower": 0.0,
+   "upper": 168003.0
+  },
+  {
+   "name": "mean_acc_in_air1",
+   "min": 0.067748466,
+   "max": 2.772565516,
+   "lower": 0.0,
+   "upper": 29.820736015999998
+  },
+  {
+   "name": "mean_acc_on_paper1",
+   "min": 0.096631002,
+   "max": 0.627350024,
+   "lower": 0.0,
+   "upper": 5.934540244
+  },
+  {
+   "name": "mean_gmrt1",
+   "min": 41.19944499,
+   "max": 836.7847016,
+   "lower": 0.0,
+   "upper": 8792.6372677
+  },
+  {
+   "name": "mean_jerk_in_air1",
+   "min": 0.011860663,
+   "max": 0.543198712,
+   "lower": 0.0,
+   "upper": 5.856579202
+  },
+  {
+   "name": "mean_jerk_on_paper1",
+   "min": 0.012616727,
+   "max": 0.043454733,
+   "lower": 0.0,
+   "upper": 0.35183479300000003
+  },
+  {
+   "name": "mean_speed_in_air1",
+   "min": 0.447541462,
+   "max": 15.53395534,
+   "lower": 0.0,
+   "upper": 166.39809412
+  },
+  {
+   "name": "mean_speed_on_paper1",
+   "min": 0.502808147,
+   "max": 18.18707883,
+   "lower": 0.0,
+   "upper": 195.02978566
+  },
+  {
+   "name": "num_of_pendown1",
+   "min": 1.0,
+   "max": 54.0,
+   "lower": 0.0,
+   "upper": 584.0
+  },
+  {
+   "name": "paper_time1",
+   "min": 805.0,
+   "max": 46120.0,
+   "lower": 0.0,
+   "upper": 499270.0
+  },
+  {
+   "name": "pressure_mean1",
+   "min": 642.6347607,
+   "max": 2019.427986,
+   "lower": 0.0,
+   "upper": 15787.360239
+  },
+  {
+   "name": "pressure_var1",
+   "min": 21620.13423,
+   "max": 549505.0054,
+   "lower": 0.0,
+   "upper": 5828353.717100001
+  },
+  {
+   "name": "total_time1",
+   "min": 2490.0,
+   "max": 156085.0,
+   "lower": 0.0,
+   "upper": 1692035.0
+  },
+  {
+   "name": "air_time2",
+   "min": 325.0,
+   "max": 96485.0,
+   "lower": 0.0,
+   "upper": 1058085.0
+  },
+  {
+   "name": "disp_index2",
+   "min": 0.0,
+   "max": 1.99e-05,
+   "lower": 0.0,
+   "upper": 0.00021889999999999998
+  },
+  {
+   "name": "gmrt_in_air2",
+   "min": 25.36259842,
+   "max": 544.5708616,
+   "lower": 0.0,
+   "upper": 5736.653493399999
+  },
+  {
+   "name": "gmrt_on_paper2",
+   "min": 0.0,
+   "max": 283.5935654,
+   "lower": 0.0,
+   "upper": 3119.5292194
+  },
+  {
+   "name": "max_x_extension2",
+   "min": 0.0,
+   "max": 6806.0,
+   "lower": 0.0,
+   "upper": 74866.0
+  },
+  {
+   "name": "max_y_extension2",
+   "min": 0.0,
+   "max": 15418.0,
+   "lower": 0.0,
+   "upper": 169598.0
+  },
+  {
+   "name": "mean_acc_in_air2",
+   "min": 0.081255433,
+   "max": 1.548553061,
+   "lower": 0.0,
+   "upper": 16.221529341
+  },
+  {
+   "name": "mean_acc_on_paper2",
+   "min": 0.0,
+   "max": 0.195597607,
+   "lower": 0.0,
+   "upper": 2.151573677
+  },
+  {
+   "name": "mean_gmrt2",
+   "min": 33.30468414,
+   "max": 333.3892252,
+   "lower": 0.0,
+   "upper": 3334.2346358
+  },
+  {
+   "name": "mean_jerk_in_air2",
+   "min": 0.010971155,
+   "max": 0.292048889,
+   "lower": 0.0,
+   "upper": 3.1028262289999997
+  },
+  {
+   "name": "mean_jerk_on_paper2",
+   "min": 0.0,
+   "max": 0.030031762,
+   "lower": 0.0,
+   "upper": 0.330349382
+  },
+  {
+   "name": "mean_speed_in_air2",
+   "min": 0.353844199,
+   "max": 11.12171109,
+   "lower": 0.0,
+   "upper": 118.80038
+  },
+  {
+   "name": "mean_speed_on_paper2",
+   "min": 0.0,
+   "max": 5.189265934,
+   "lower": 0.0,
+   "upper": 57.08192527399999
+  },
+  {
+   "name": "num_of_pendown2",
+   "min": 0.0,
+   "max": 36.0,
+   "lower": 0.0,
+   "upper": 396.0
+  },
+  {
+   "name": "paper_time2",
+   "min": 0.0,
+   "max": 44840.0,
+   "lower": 0.0,
+   "upper": 493240.0
+  },
+  {
+   "name": "pressure_mean2",
+   "min": 0.0,
+   "max": 2039.950094,
+   "lower": 0.0,
+   "upper": 22439.451034
+  },
+  {
+   "name": "pressure_var2",
+   "min": 0.0,
+   "max": 304781.3003,
+   "lower": 0.0,
+   "upper": 3352594.3033
+  },
+  {
+   "name": "total_time2",
+   "min": 1090.0,
+   "max": 138685.0,
+   "lower": 0.0,
+   "upper": 1514635.0
+  },
+  {
+   "name": "air_time3",
+   "min": 85.0,
+   "max": 30145.0,
+   "lower": 0.0,
+   "upper": 330745.0
+  },
+  {
+   "name": "disp_index3",
+   "min": 0.0,
+   "max": 2.39e-05,
+   "lower": 0.0,
+   "upper": 0.0002629
+  },
+  {
+   "name": "gmrt_in_air3",
+   "min": 25.2587462,
+   "max": 810.6672393,
+   "lower": 0.0,
+   "upper": 8664.7521703
+  },
+  {
+   "name": "gmrt_on_paper3",
+   "min": 0.0,
+   "max": 360.2255701,
+   "lower": 0.0,
+   "upper": 3962.4812711
+  },
+  {
+   "name": "max_x_extension3",
+   "min": 0.0,
+   "max": 13547.0,
+   "lower": 0.0,
+   "upper": 149017.0
+  },
+  {
+   "name": "max_y_extension3",
+   "min": 0.0,
+   "max": 4456.0,
+   "lower": 0.0,
+   "upper": 49016.0
+  },
+  {
+   "name": "mean_acc_in_air3",
+   "min": 0.095334241,
+   "max": 2.723624228,
+   "lower": 0.0,
+   "upper": 29.006524097999993
+  },
+  {
+   "name": "mean_acc_on_paper3",
+   "min": 0.0,
+   "max": 0.263183081,
+   "lower": 0.0,
+   "upper": 2.8950138909999996
+  },
+  {
+   "name": "mean_gmrt3",
+   "min": 12.6293731,
+   "max": 498.1762507,
+   "lower": 0.0,
+   "upper": 5353.6450267
+  },
+  {
+   "name": "mean_jerk_in_air3",
+   "min": 0.012231673,
+   "max": 0.523210007,
+   "lower": 0.0,
+   "upper": 5.632993346999999
+  },
+  {
+   "name": "mean_jerk_on_paper3",
+   "min": 0.0,
+   "max": 0.021031926,
+   "lower": 0.0,
+   "upper": 0.23135118600000001
+  },
+  {
+   "name": "mean_speed_in_air3",
+   "min": 0.528190389,
+   "max": 10.71585125,
+   "lower": 0.0,
+   "upper": 112.59245985999999
+  },
+  {
+   "name": "mean_speed_on_paper3",
+   "min": 0.0,
+   "max": 7.050678725,
+   "lower": 0.0,
+   "upper": 77.557465975
+  },
+  {
+   "name": "num_of_pendown3",
+   "min": 0.0,
+   "max": 14.0,
+   "lower": 0.0,
+   "upper": 154.0
+  },
+  {
+   "name": "paper_time3",
+   "min": 0.0,
+   "max": 27845.0,
+   "lower": 0.0,
+   "upper": 306295.0
+  },
+  {
+   "name": "pressure_mean3",
+   "min": 0.0,
+   "max": 2040.14897,
+   "lower": 0.0,
+   "upper": 22441.638669999997
+  },
+  {
+   "name": "pressure_var3",
+   "min": 0.0,
+   "max": 347748.2816,
+   "lower": 0.0,
+   "upper": 3825231.0975999995
+  },
+  {
+   "name": "total_time3",
+   "min": 460.0,
+   "max": 39545.0,
+   "lower": 0.0,
+   "upper": 430395.0
+  },
+  {
+   "name": "air_time4",
+   "min": 65.0,
+   "max": 330370.0,
+   "lower": 0.0,
+   "upper": 3633420.0
+  },
+  {
+   "name": "disp_index4",
+   "min": 6.34e-06,
+   "max": 4.47e-05,
+   "lower": 0.0,
+   "upper": 0.00042830000000000006
+  },
+  {
+   "name": "gmrt_in_air4",
+   "min": 27.45203674,
+   "max": 647.96522,
+   "lower": 0.0,
+   "upper": 6853.0970526
+  },
+  {
+   "name": "gmrt_on_paper4",
+   "min": 21.66220159,
+   "max": 357.9948318,
+   "lower": 0.0,
+   "upper": 3721.3211339
+  },
+  {
+   "name": "max_x_extension4",
+   "min": 3379.0,
+   "max": 7718.0,
+   "lower": 0.0,
+   "upper": 51108.0
+  },
+  {
+   "name": "max_y_extension4",
+   "min": 2486.0,
+   "max": 8787.0,
+   "lower": 0.0,
+   "upper": 71797.0
+  },
+  {
+   "name": "mean_acc_in_air4",
+   "min": 0.111905601,
+   "max": 3.44650462,
+   "lower": 0.0,
+   "upper": 36.792494809999994
+  },
+  {
+   "name": "mean_acc_on_paper4",
+   "min": 0.054368418,
+   "max": 0.271537886,
+   "lower": 0.0,
+   "upper": 2.443232566
+  },
+  {
+   "name": "mean_gmrt4",
+   "min": 41.90651203,
+   "max": 367.3035429,
+   "lower": 0.0,
+   "upper": 3621.2738516000004
+  },
+  {
+   "name": "mean_jerk_in_air4",
+   "min": 0.014170264,
+   "max": 0.636953517,
+   "lower": 0.0,
+   "upper": 6.864786047000001
+  },
+  {
+   "name": "mean_jerk_on_paper4",
+   "min": 0.007243225,
+   "max": 0.021189821,
+   "lower": 0.0,
+   "upper": 0.16065578100000003
+  },
+  {
+   "name": "mean_speed_in_air4",
+   "min": 0.524151919,
+   "max": 15.96623073,
+   "lower": 0.0,
+   "upper": 170.38701884
+  },
+  {
+   "name": "mean_speed_on_paper4",
+   "min": 0.427906305,
+   "max": 7.400793283,
+   "lower": 0.0,
+   "upper": 77.129663063
+  },
+  {
+   "name": "num_of_pendown4",
+   "min": 1.0,
+   "max": 77.0,
+   "lower": 0.0,
+   "upper": 837.0
+  },
+  {
+   "name": "paper_time4",
+   "min": 2650.0,
+   "max": 69085.0,
+   "lower": 0.0,
+   "upper": 733435.0
+  },
+  {
+   "name": "pressure_mean4",
+   "min": 796.3513365,
+   "max": 2046.621656,
+   "lower": 0.0,
+   "upper": 14549.324850999998
+  },
+  {
+   "name": "pressure_var4",
+   "min": 374.3625883,
+   "max": 394899.3991,
+   "lower": 0.0,
+   "upper": 4340149.7642169995
+  },
+  {
+   "name": "total_time4",
+   "min": 5055.0,
+   "max": 396415.0,
+   "lower": 0.0,
+   "upper": 4310015.0
+  },
+  {
+   "name": "air_time5",
+   "min": 35.0,
+   "max": 66034.0,
+   "lower": 0.0,
+   "upper": 726024.0
+  },
+  {
+   "name": "disp_index5",
+   "min": 0.0,
+   "max": 3.52e-05,
+   "lower": 0.0,
+   "upper": 0.0003872
+  },
+  {
+   "name": "gmrt_in_air5",
+   "min": 0.0,
+   "max": 399.8689653,
+   "lower": 0.0,
+   "upper": 4398.5586183000005
+  },
+  {
+   "name": "gmrt_on_paper5",
+   "min": 0.0,
+   "max": 347.621714,
+   "lower": 0.0,
+   "upper": 3823.8388539999996
+  },
+  {
+   "name": "max_x_extension5",
+   "min": 0.0,
+   "max": 10933.0,
+   "lower": 0.0,
+   "upper": 120263.0
+  },
+  {
+   "name": "max_y_extension5",
+   "min": 0.0,
+   "max": 6232.0,
+   "lower": 0.0,
+   "upper": 68552.0
+  },
+  {
+   "name": "mean_acc_in_air5",
+   "min": 0.089748465,
+   "max": 1.68020129,
+   "lower": 0.0,
+   "upper": 17.58472954
+  },
+  {
+   "name": "mean_acc_on_paper5",
+   "min": 0.0,
+   "max": 0.270123153,
+   "lower": 0.0,
+   "upper": 2.9713546830000004
+  },
+  {
+   "name": "mean_gmrt5",
+   "min": 14.61664128,
+   "max": 248.8985066,
+   "lower": 0.0,
+   "upper": 2591.7171598
+  },
+  {
+   "name": "mean_jerk_in_air5",
+   "min": 0.014003955,
+   "max": 0.32592977,
+   "lower": 0.0,
+   "upper": 3.44518792
+  },
+  {
+   "name": "mean_jerk_on_paper5",
+   "min": 0.0,
+   "max": 0.028092446,
+   "lower": 0.0,
+   "upper": 0.309016906
+  },
+  {
+   "name": "mean_speed_in_air5",
+   "min": 0.506268528,
+   "max": 9.932748328,
+   "lower": 0.0,
+   "upper": 104.19754632800002
+  },
+  {
+   "name": "mean_speed_on_paper5",
+   "min": 0.0,
+   "max": 6.54521464,
+   "lower": 0.0,
+   "upper": 71.99736104
+  },
+  {
+   "name": "num_of_pendown5",
+   "min": 0.0,
+   "max": 37.0,
+   "lower": 0.0,
+   "upper": 407.0
+  },
+  {
+   "name": "paper_time5",
+   "min": 0.0,
+   "max": 64885.0,
+   "lower": 0.0,
+   "upper": 713735.0
+  },
+  {
+   "name": "pressure_mean5",
+   "min": 0.0,
+   "max": 2046.593489,
+   "lower": 0.0,
+   "upper": 22512.528379
+  },
+  {
+   "name": "pressure_var5",
+   "min": 0.0,
+   "max": 340361.9835,
+   "lower": 0.0,
+   "upper": 3743981.8185
+  },
+  {
+   "name": "total_time5",
+   "min": 215.0,
+   "max": 130919.0,
+   "lower": 0.0,
+   "upper": 1437959.0
+  },
+  {
+   "name": "air_time6",
+   "min": 480.0,
+   "max": 94270.0,
+   "lower": 0.0,
+   "upper": 1032170.0
+  },
+  {
+   "name": "disp_index6",
+   "min": 2.26e-06,
+   "max": 2.22e-05,
+   "lower": 0.0,
+   "upper": 0.00022160000000000002
+  },
+  {
+   "name": "gmrt_in_air6",
+   "min": 44.61220814,
+   "max": 1026.097325,
+   "lower": 0.0,
+   "upper": 10840.9484936
+  },
+  {
+   "name": "gmrt_on_paper6",
+   "min": 29.25113626,
+   "max": 676.6206421,
+   "lower": 0.0,
+   "upper": 7150.3157005
+  },
+  {
+   "name": "max_x_extension6",
+   "min": 736.0,
+   "max": 13450.0,
+   "lower": 0.0,
+   "upper": 140590.0
+  },
+  {
+   "name": "max_y_extension6",
+   "min": 1128.0,
+   "max": 15562.0,
+   "lower": 0.0,
+   "upper": 159902.0
+  },
+  {
+   "name": "mean_acc_in_air6",
+   "min": 0.122394945,
+   "max": 5.392034428,
+   "lower": 0.0,
+   "upper": 58.088429258
+  },
+  {
+   "name": "mean_acc_on_paper6",
+   "min": 0.065000075,
+   "max": 0.294083569,
+   "lower": 0.0,
+   "upper": 2.584918509
+  },
+  {
+   "name": "mean_gmrt6",
+   "min": 39.5993593,
+   "max": 649.0381622,
+   "lower": 0.0,
+   "upper": 6743.4261912
+  },
+  {
+   "name": "mean_jerk_in_air6",
+   "min": 0.016468389,
+   "max": 1.064207572,
+   "lower": 0.0,
+   "upper": 11.541599402
+  },
+  {
+   "name": "mean_jerk_on_paper6",
+   "min": 0.007606957,
+   "max": 0.031882129,
+   "lower": 0.0,
+   "upper": 0.274633849
+  },
+  {
+   "name": "mean_speed_in_air6",
+   "min": 0.806716365,
+   "max": 17.42312738,
+   "lower": 0.0,
+   "upper": 183.58723753
+  },
+  {
+   "name": "mean_speed_on_paper6",
+   "min": 0.381507014,
+   "max": 12.03188565,
+   "lower": 0.0,
+   "upper": 128.53567200999998
+  },
+  {
+   "name": "num_of_pendown6",
+   "min": 1.0,
+   "max": 27.0,
+   "lower": 0.0,
+   "upper": 287.0
+  },
+  {
+   "name": "paper_time6",
+   "min": 1005.0,
+   "max": 24735.0,
+   "lower": 0.0,
+   "upper": 262035.0
+  },
+  {
+   "name": "pressure_mean6",
+   "min": 567.1551363,
+   "max": 2011.985876,
+   "lower": 0.0,
+   "upper": 16460.293273
+  },
+  {
+   "name": "pressure_var6",
+   "min": 28214.14952,
+   "max": 488717.3519,
+   "lower": 0.0,
+   "upper": 5093749.375700001
+  },
+  {
+   "name": "total_time6",
+   "min": 2445.0,
+   "max": 119005.0,
+   "lower": 0.0,
+   "upper": 1284605.0
+  },
+  {
+   "name": "air_time7",
+   "min": 1630.0,
+   "max": 295415.0,
+   "lower": 0.0,
+   "upper": 3233265.0
+  },
+  {
+   "name": "disp_index7",
+   "min": 2.19e-06,
+   "max": 2.02e-05,
+   "lower": 0.0,
+   "upper": 0.0002003
+  },
+  {
+   "name": "gmrt_in_air7",
+   "min": 79.59685989,
+   "max": 741.2486661,
+   "lower": 0.0,
+   "upper": 7357.7667282
+  },
+  {
+   "name": "gmrt_on_paper7",
+   "min": 44.48256772,
+   "max": 894.436629,
+   "lower": 0.0,
+   "upper": 9393.9772418
+  },
+  {
+   "name": "max_x_extension7",
+   "min": 10784.0,
+   "max": 15359.0,
+   "lower": 0.0,
+   "upper": 61109.0
+  },
+  {
+   "name": "max_y_extension7",
+   "min": 508.0,
+   "max": 7752.0,
+   "lower": 0.0,
+   "upper": 80192.0
+  },
+  {
+   "name": "mean_acc_in_air7",
+   "min": 0.142903206,
+   "max": 4.232426572,
+   "lower": 0.0,
+   "upper": 45.127660232000004
+  },
+  {
+   "name": "mean_acc_on_paper7",
+   "min": 0.084162838,
+   "max": 0.410386204,
+   "lower": 0.0,
+   "upper": 3.6726198639999996
+  },
+  {
+   "name": "mean_gmrt7",
+   "min": 73.49606402,
+   "max": 619.8235501,
+   "lower": 0.0,
+   "upper": 6083.0984109
+  },
+  {
+   "name": "mean_jerk_in_air7",
+   "min": 0.017634987,
+   "max": 0.837908474,
+   "lower": 0.0,
+   "upper": 9.040643344000001
+  },
+  {
+   "name": "mean_jerk_on_paper7",
+   "min": 0.01029933,
+   "max": 0.0373252,
+   "lower": 0.0,
+   "upper": 0.3075839
+  },
+  {
+   "name": "mean_speed_in_air7",
+   "min": 1.552181604,
+   "max": 15.93383806,
+   "lower": 0.0,
+   "upper": 159.75040262
+  },
+  {
+   "name": "mean_speed_on_paper7",
+   "min": 0.431881238,
+   "max": 9.75267369,
+   "lower": 0.0,
+   "upper": 102.96059820999999
+  },
+  {
+   "name": "num_of_pendown7",
+   "min": 4.0,
+   "max": 47.0,
+   "lower": 0.0,
+   "upper": 477.0
+  },
+  {
+   "name": "paper_time7",
+   "min": 920.0,
+   "max": 23270.0,
+   "lower": 0.0,
+   "upper": 246770.0
+  },
+  {
+   "name": "pressure_mean7",
+   "min": 682.8093146,
+   "max": 2005.619355,
+   "lower": 0.0,
+   "upper": 15233.719759000001
+  },
+  {
+   "name": "pressure_var7",
+   "min": 36327.4164,
+   "max": 518928.4351,
+   "lower": 0.0,
+   "upper": 5344938.6221
+  },
+  {
+   "name": "total_time7",
+   "min": 3175.0,
+   "max": 299100.0,
+   "lower": 0.0,
+   "upper": 3258350.0
+  },
+  {
+   "name": "air_time8",
+   "min": 95.0,
+   "max": 63780.0,
+   "lower": 0.0,
+   "upper": 700630.0
+  },
+  {
+   "name": "disp_index8",
+   "min": 2.79e-06,
+   "max": 2.81e-05,
+   "lower": 0.0,
+   "upper": 0.0002812
+  },
+  {
+   "name": "gmrt_in_air8",
+   "min": 34.46907603,
+   "max": 3210.12768,
+   "lower": 0.0,
+   "upper": 34966.7137197
+  },
+  {
+   "name": "gmrt_on_paper8",
+   "min": 21.92569601,
+   "max": 554.4794176,
+   "lower": 0.0,
+   "upper": 5880.016633499999
+  },
+  {
+   "name": "max_x_extension8",
+   "min": 602.0,
+   "max": 5776.0,
+   "lower": 0.0,
+   "upper": 57516.0
+  },
+  {
+   "name": "max_y_extension8",
+   "min": 1387.0,
+   "max": 9296.0,
+   "lower": 0.0,
+   "upper": 88386.0
+  },
+  {
+   "name": "mean_acc_in_air8",
+   "min": 0.093240694,
+   "max": 6.121763754,
+   "lower": 0.0,
+   "upper": 66.40699435399999
+  },
+  {
+   "name": "mean_acc_on_paper8",
+   "min": 0.058919728,
+   "max": 0.287305465,
+   "lower": 0.0,
+   "upper": 2.571162835
+  },
+  {
+   "name": "mean_gmrt8",
+   "min": 44.22181739,
+   "max": 1799.166544,
+   "lower": 0.0,
+   "upper": 19348.6138101
+  },
+  {
+   "name": "mean_jerk_in_air8",
+   "min": 0.013460055,
+   "max": 1.218504869,
+   "lower": 0.0,
+   "upper": 13.268953009
+  },
+  {
+   "name": "mean_jerk_on_paper8",
+   "min": 0.007961287,
+   "max": 0.0221169,
+   "lower": 0.0,
+   "upper": 0.16367303
+  },
+  {
+   "name": "mean_speed_in_air8",
+   "min": 0.538844513,
+   "max": 17.15932273,
+   "lower": 0.0,
+   "upper": 183.36410489999997
+  },
+  {
+   "name": "mean_speed_on_paper8",
+   "min": 0.281337917,
+   "max": 11.64538282,
+   "lower": 0.0,
+   "upper": 125.28583185
+  },
+  {
+   "name": "num_of_pendown8",
+   "min": 1.0,
+   "max": 19.0,
+   "lower": 0.0,
+   "upper": 199.0
+  },
+  {
+   "name": "paper_time8",
+   "min": 1275.0,
+   "max": 36620.0,
+   "lower": 0.0,
+   "upper": 390070.0
+  },
+  {
+   "name": "pressure_mean8",
+   "min": 557.3839009,
+   "max": 2040.506126,
+   "lower": 0.0,
+   "upper": 16871.728377
+  },
+  {
+   "name": "pressure_var8",
+   "min": 4278.451659,
+   "max": 434773.6716,
+   "lower": 0.0,
+   "upper": 4739725.87101
+  },
+  {
+   "name": "total_time8",
+   "min": 1660.0,
+   "max": 88730.0,
+   "lower": 0.0,
+   "upper": 959430.0
+  },
+  {
+   "name": "air_time9",
+   "min": 60.0,
+   "max": 58015.0,
+   "lower": 0.0,
+   "upper": 637565.0
+  },
+  {
+   "name": "disp_index9",
+   "min": 1.55e-06,
+   "max": 2.22e-05,
+   "lower": 0.0,
+   "upper": 0.0002287
+  },
+  {
+   "name": "gmrt_in_air9",
+   "min": 48.5244694,
+   "max": 2237.051795,
+   "lower": 0.0,
+   "upper": 24122.325051
+  },
+  {
+   "name": "gmrt_on_paper9",
+   "min": 19.45470434,
+   "max": 644.7938468,
+   "lower": 0.0,
+   "upper": 6898.1852714
+  },
+  {
+   "name": "max_x_extension9",
+   "min": 647.0,
+   "max": 11618.0,
+   "lower": 0.0,
+   "upper": 121328.0
+  },
+  {
+   "name": "max_y_extension9",
+   "min": 1088.0,
+   "max": 13278.0,
+   "lower": 0.0,
+   "upper": 135178.0
+  },
+  {
+   "name": "mean_acc_in_air9",
+   "min": 0.07775442,
+   "max": 5.548269831,
+   "lower": 0.0,
+   "upper": 60.253423941
+  },
+  {
+   "name": "mean_acc_on_paper9",
+   "min": 0.068557468,
+   "max": 0.329541325,
+   "lower": 0.0,
+   "upper": 2.939379895
+  },
+  {
+   "name": "mean_gmrt9",
+   "min": 54.85916198,
+   "max": 1262.499056,
+   "lower": 0.0,
+   "upper": 13338.897996200001
+  },
+  {
+   "name": "mean_jerk_in_air9",
+   "min": 0.012767888,
+   "max": 1.097840416,
+   "lower": 0.0,
+   "upper": 11.948565696
+  },
+  {
+   "name": "mean_jerk_on_paper9",
+   "min": 0.009277691,
+   "max": 0.02425544,
+   "lower": 0.0,
+   "upper": 0.17403293
+  },
+  {
+   "name": "mean_speed_in_air9",
+   "min": 0.550358022,
+   "max": 24.90614553,
+   "lower": 0.0,
+   "upper": 268.46402061
+  },
+  {
+   "name": "mean_speed_on_paper9",
+   "min": 0.356095418,
+   "max": 13.29000141,
+   "lower": 0.0,
+   "upper": 142.62906133
+  },
+  {
+   "name": "num_of_pendown9",
+   "min": 1.0,
+   "max": 33.0,
+   "lower": 0.0,
+   "upper": 353.0
+  },
+  {
+   "name": "paper_time9",
+   "min": 720.0,
+   "max": 30475.0,
+   "lower": 0.0,
+   "upper": 328025.0
+  },
+  {
+   "name": "pressure_mean9",
+   "min": 648.0950069,
+   "max": 2044.84433,
+   "lower": 0.0,
+   "upper": 16012.337560999998
+  },
+  {
+   "name": "pressure_var9",
+   "min": 1532.626983,
+   "max": 381441.5826,
+   "lower": 0.0,
+   "upper": 4180531.1387699996
+  },
+  {
+   "name": "total_time9",
+   "min": 805.0,
+   "max": 76555.0,
+   "lower": 0.0,
+   "upper": 834055.0
+  },
+  {
+   "name": "air_time10",
+   "min": 245.0,
+   "max": 41230.0,
+   "lower": 0.0,
+   "upper": 451080.0
+  },
+  {
+   "name": "disp_index10",
+   "min": 2.39e-06,
+   "max": 1.16e-05,
+   "lower": 0.0,
+   "upper": 0.00010370000000000001
+  },
+  {
+   "name": "gmrt_in_air10",
+   "min": 38.39930752,
+   "max": 923.4866089,
+   "lower": 0.0,
+   "upper": 9774.3596227
+  },
+  {
+   "name": "gmrt_on_paper10",
+   "min": 28.12664191,
+   "max": 726.5772074,
+   "lower": 0.0,
+   "upper": 7711.0828623
+  },
+  {
+   "name": "max_x_extension10",
+   "min": 527.0,
+   "max": 10469.0,
+   "lower": 0.0,
+   "upper": 109889.0
+  },
+  {
+   "name": "max_y_extension10",
+   "min": 1587.0,
+   "max": 7839.0,
+   "lower": 0.0,
+   "upper": 70359.0
+  },
+  {
+   "name": "mean_acc_in_air10",
+   "min": 0.086002814,
+   "max": 2.518196963,
+   "lower": 0.0,
+   "upper": 26.840138453
+  },
+  {
+   "name": "mean_acc_on_paper10",
+   "min": 0.039595657,
+   "max": 0.317258665,
+   "lower": 0.0,
+   "upper": 3.093888745
+  },
+  {
+   "name": "mean_gmrt10",
+   "min": 52.23529326,
+   "max": 627.9264018,
+   "lower": 0.0,
+   "upper": 6384.8374871999995
+  },
+  {
+   "name": "mean_jerk_in_air10",
+   "min": 0.013962723,
+   "max": 0.482759771,
+   "lower": 0.0,
+   "upper": 5.170730251
+  },
+  {
+   "name": "mean_jerk_on_paper10",
+   "min": 0.005175312,
+   "max": 0.039590908,
+   "lower": 0.0,
+   "upper": 0.38374686799999996
+  },
+  {
+   "name": "mean_speed_in_air10",
+   "min": 0.644757038,
+   "max": 12.59326914,
+   "lower": 0.0,
+   "upper": 132.07839016
+  },
+  {
+   "name": "mean_speed_on_paper10",
+   "min": 0.370528684,
+   "max": 14.02656691,
+   "lower": 0.0,
+   "upper": 150.58694916999997
+  },
+  {
+   "name": "num_of_pendown10",
+   "min": 1.0,
+   "max": 30.0,
+   "lower": 0.0,
+   "upper": 320.0
+  },
+  {
+   "name": "paper_time10",
+   "min": 1025.0,
+   "max": 20980.0,
+   "lower": 0.0,
+   "upper": 220530.0
+  },
+  {
+   "name": "pressure_mean10",
+   "min": 631.4837545,
+   "max": 2038.070278,
+   "lower": 0.0,
+   "upper": 16103.935512999999
+  },
+  {
+   "name": "pressure_var10",
+   "min": 8657.154651,
+   "max": 442863.4128,
+   "lower": 0.0,
+   "upper": 4784925.99429
+  },
+  {
+   "name": "total_time10",
+   "min": 1325.0,
+   "max": 57075.0,
+   "lower": 0.0,
+   "upper": 614575.0
+  },
+  {
+   "name": "air_time11",
+   "min": 250.0,
+   "max": 569120.0,
+   "lower": 0.0,
+   "upper": 6257820.0
+  },
+  {
+   "name": "disp_index11",
+   "min": 5.35e-07,
+   "max": 1.25e-05,
+   "lower": 0.0,
+   "upper": 0.00013215000000000001
+  },
+  {
+   "name": "gmrt_in_air11",
+   "min": 39.43484586,
+   "max": 689.0921733,
+   "lower": 0.0,
+   "upper": 7185.665447699999
+  },
+  {
+   "name": "gmrt_on_paper11",
+   "min": 20.6668554,
+   "max": 537.1783013,
+   "lower": 0.0,
+   "upper": 5702.292760300001
+  },
+  {
+   "name": "max_x_extension11",
+   "min": 478.0,
+   "max": 10112.0,
+   "lower": 0.0,
+   "upper": 106452.0
+  },
+  {
+   "name": "max_y_extension11",
+   "min": 303.0,
+   "max": 12572.0,
+   "lower": 0.0,
+   "upper": 135262.0
+  },
+  {
+   "name": "mean_acc_in_air11",
+   "min": 0.142092157,
+   "max": 3.715278569,
+   "lower": 0.0,
+   "upper": 39.447142688999996
+  },
+  {
+   "name": "mean_acc_on_paper11",
+   "min": 0.084838359,
+   "max": 0.320117178,
+   "lower": 0.0,
+   "upper": 2.672905368
+  },
+  {
+   "name": "mean_gmrt11",
+   "min": 41.17931402,
+   "max": 503.7816012,
+   "lower": 0.0,
+   "upper": 5129.804473
+  },
+  {
+   "name": "mean_jerk_in_air11",
+   "min": 0.020007953,
+   "max": 0.727769634,
+   "lower": 0.0,
+   "upper": 7.805386444000001
+  },
+  {
+   "name": "mean_jerk_on_paper11",
+   "min": 0.01013549,
+   "max": 0.028802354,
+   "lower": 0.0,
+   "upper": 0.215470994
+  },
+  {
+   "name": "mean_speed_in_air11",
+   "min": 0.762332031,
+   "max": 11.80678303,
+   "lower": 0.0,
+   "upper": 122.25129302
+  },
+  {
+   "name": "mean_speed_on_paper11",
+   "min": 0.330484876,
+   "max": 10.14024846,
+   "lower": 0.0,
+   "upper": 108.2378843
+  },
+  {
+   "name": "num_of_pendown11",
+   "min": 1.0,
+   "max": 19.0,
+   "lower": 0.0,
+   "upper": 199.0
+  },
+  {
+   "name": "paper_time11",
+   "min": 440.0,
+   "max": 25690.0,
+   "lower": 0.0,
+   "upper": 278190.0
+  },
+  {
+   "name": "pressure_mean11",
+   "min": 341.3863636,
+   "max": 2031.075721,
+   "lower": 0.0,
+   "upper": 18927.969295000003
+  },
+  {
+   "name": "pressure_var11",
+   "min": 3597.418905,
+   "max": 576735.9492,
+   "lower": 0.0,
+   "upper": 6308121.25215
+  },
+  {
+   "name": "total_time11",
+   "min": 1000.0,
+   "max": 571545.0,
+   "lower": 0.0,
+   "upper": 6276995.0
+  },
+  {
+   "name": "air_time12",
+   "min": 145.0,
+   "max": 301115.0,
+   "lower": 0.0,
+   "upper": 3310815.0
+  },
+  {
+   "name": "disp_index12",
+   "min": 0.0,
+   "max": 1.57e-05,
+   "lower": 0.0,
+   "upper": 0.0001727
+  },
+  {
+   "name": "gmrt_in_air12",
+   "min": 55.81659522,
+   "max": 3312.262523,
+   "lower": 0.0,
+   "upper": 35876.7218008
+  },
+  {
+   "name": "gmrt_on_paper12",
+   "min": 0.0,
+   "max": 534.141303,
+   "lower": 0.0,
+   "upper": 5875.554333
+  },
+  {
+   "name": "max_x_extension12",
+   "min": 0.0,
+   "max": 5857.0,
+   "lower": 0.0,
+   "upper": 64427.0
+  },
+  {
+   "name": "max_y_extension12",
+   "min": 0.0,
+   "max": 16465.0,
+   "lower": 0.0,
+   "upper": 181115.0
+  },
+  {
+   "name": "mean_acc_in_air12",
+   "min": 0.116464733,
+   "max": 1.855608825,
+   "lower": 0.0,
+   "upper": 19.247049745
+  },
+  {
+   "name": "mean_acc_on_paper12",
+   "min": 0.0,
+   "max": 0.309262869,
+   "lower": 0.0,
+   "upper": 3.4018915589999996
+  },
+  {
+   "name": "mean_gmrt12",
+   "min": 54.12945922,
+   "max": 1764.616968,
+   "lower": 0.0,
+   "upper": 18869.492055799998
+  },
+  {
+   "name": "mean_jerk_in_air12",
+   "min": 0.0167091,
+   "max": 0.343899078,
+   "lower": 0.0,
+   "upper": 3.6157988580000007
+  },
+  {
+   "name": "mean_jerk_on_paper12",
+   "min": 0.0,
+   "max": 0.029635025,
+   "lower": 0.0,
+   "upper": 0.32598527499999996
+  },
+  {
+   "name": "mean_speed_in_air12",
+   "min": 0.583869067,
+   "max": 13.47840812,
+   "lower": 0.0,
+   "upper": 142.42379865
+  },
+  {
+   "name": "mean_speed_on_paper12",
+   "min": 0.0,
+   "max": 10.55120207,
+   "lower": 0.0,
+   "upper": 116.06322277000001
+  },
+  {
+   "name": "num_of_pendown12",
+   "min": 0.0,
+   "max": 21.0,
+   "lower": 0.0,
+   "upper": 231.0
+  },
+  {
+   "name": "paper_time12",
+   "min": 0.0,
+   "max": 20005.0,
+   "lower": 0.0,
+   "upper": 220055.0
+  },
+  {
+   "name": "pressure_mean12",
+   "min": 0.0,
+   "max": 2041.522667,
+   "lower": 0.0,
+   "upper": 22456.749337
+  },
+  {
+   "name": "pressure_var12",
+   "min": 0.0,
+   "max": 439253.8593,
+   "lower": 0.0,
+   "upper": 4831792.4523
+  },
+  {
+   "name": "total_time12",
+   "min": 595.0,
+   "max": 315265.0,
+   "lower": 0.0,
+   "upper": 3461965.0
+  },
+  {
+   "name": "air_time13",
+   "min": 220.0,
+   "max": 20465.0,
+   "lower": 0.0,
+   "upper": 222915.0
+  },
+  {
+   "name": "disp_index13",
+   "min": 2.2e-06,
+   "max": 1.4e-05,
+   "lower": 0.0,
+   "upper": 0.00013199999999999998
+  },
+  {
+   "name": "gmrt_in_air13",
+   "min": 52.1579077,
+   "max": 1105.892636,
+   "lower": 0.0,
+   "upper": 11643.239919000001
+  },
+  {
+   "name": "gmrt_on_paper13",
+   "min": 25.06342289,
+   "max": 470.5044049,
+   "lower": 0.0,
+   "upper": 4924.9142249999995
+  },
+  {
+   "name": "max_x_extension13",
+   "min": 296.0,
+   "max": 7400.0,
+   "lower": 0.0,
+   "upper": 78440.0
+  },
+  {
+   "name": "max_y_extension13",
+   "min": 2207.0,
+   "max": 10638.0,
+   "lower": 0.0,
+   "upper": 94948.0
+  },
+  {
+   "name": "mean_acc_in_air13",
+   "min": 0.132166973,
+   "max": 4.496196372,
+   "lower": 0.0,
+   "upper": 48.136490361999996
+  },
+  {
+   "name": "mean_acc_on_paper13",
+   "min": 0.103290881,
+   "max": 0.316255084,
+   "lower": 0.0,
+   "upper": 2.445897114
+  },
+  {
+   "name": "mean_gmrt13",
+   "min": 55.14877628,
+   "max": 652.1886196,
+   "lower": 0.0,
+   "upper": 6622.5870528
+  },
+  {
+   "name": "mean_jerk_in_air13",
+   "min": 0.018479462,
+   "max": 0.893947312,
+   "lower": 0.0,
+   "upper": 9.648625812
+  },
+  {
+   "name": "mean_jerk_on_paper13",
+   "min": 0.011989328,
+   "max": 0.031196342,
+   "lower": 0.0,
+   "upper": 0.22326648199999996
+  },
+  {
+   "name": "mean_speed_in_air13",
+   "min": 0.637059258,
+   "max": 14.51014873,
+   "lower": 0.0,
+   "upper": 153.24104344999998
+  },
+  {
+   "name": "mean_speed_on_paper13",
+   "min": 0.423673597,
+   "max": 9.440686785,
+   "lower": 0.0,
+   "upper": 99.610818665
+  },
+  {
+   "name": "num_of_pendown13",
+   "min": 1.0,
+   "max": 17.0,
+   "lower": 0.0,
+   "upper": 177.0
+  },
+  {
+   "name": "paper_time13",
+   "min": 1030.0,
+   "max": 22220.0,
+   "lower": 0.0,
+   "upper": 234120.0
+  },
+  {
+   "name": "pressure_mean13",
+   "min": 517.3022556,
+   "max": 2041.123613,
+   "lower": 0.0,
+   "upper": 17279.337187
+  },
+  {
+   "name": "pressure_var13",
+   "min": 3800.091505,
+   "max": 416545.9279,
+   "lower": 0.0,
+   "upper": 4544004.291850001
+  },
+  {
+   "name": "total_time13",
+   "min": 1250.0,
+   "max": 39285.0,
+   "lower": 0.0,
+   "upper": 419635.0
+  },
+  {
+   "name": "air_time14",
+   "min": 805.0,
+   "max": 2561610.0,
+   "lower": 0.0,
+   "upper": 28169660.0
+  },
+  {
+   "name": "disp_index14",
+   "min": 0.0,
+   "max": 3.44e-05,
+   "lower": 0.0,
+   "upper": 0.00037840000000000004
+  },
+  {
+   "name": "gmrt_in_air14",
+   "min": 23.95048761,
+   "max": 766.080272,
+   "lower": 0.0,
+   "upper": 8187.378115900001
+  },
+  {
+   "name": "gmrt_on_paper14",
+   "min": 0.0,
+   "max": 536.054968,
+   "lower": 0.0,
+   "upper": 5896.604648
+  },
+  {
+   "name": "max_x_extension14",
+   "min": 0.0,
+   "max": 9701.0,
+   "lower": 0.0,
+   "upper": 106711.0
+  },
+  {
+   "name": "max_y_extension14",
+   "min": 0.0,
+   "max": 16357.0,
+   "lower": 0.0,
+   "upper": 179927.0
+  },
+  {
+   "name": "mean_acc_in_air14",
+   "min": 0.104035821,
+   "max": 2.538088348,
+   "lower": 0.0,
+   "upper": 26.878613618
+  },
+  {
+   "name": "mean_acc_on_paper14",
+   "min": 0.0,
+   "max": 0.308770885,
+   "lower": 0.0,
+   "upper": 3.3964797349999998
+  },
+  {
+   "name": "mean_gmrt14",
+   "min": 50.84739315,
+   "max": 536.9233458,
+   "lower": 0.0,
+   "upper": 5397.6828723
+  },
+  {
+   "name": "mean_jerk_in_air14",
+   "min": 0.015299648,
+   "max": 0.4974519,
+   "lower": 0.0,
+   "upper": 5.31897442
+  },
+  {
+   "name": "mean_jerk_on_paper14",
+   "min": 0.0,
+   "max": 0.029744986,
+   "lower": 0.0,
+   "upper": 0.32719484600000004
+  },
+  {
+   "name": "mean_speed_in_air14",
+   "min": 0.440134165,
+   "max": 14.27355709,
+   "lower": 0.0,
+   "upper": 152.60778634000002
+  },
+  {
+   "name": "mean_speed_on_paper14",
+   "min": 0.0,
+   "max": 9.006989988,
+   "lower": 0.0,
+   "upper": 99.07688986800001
+  },
+  {
+   "name": "num_of_pendown14",
+   "min": 0.0,
+   "max": 38.0,
+   "lower": 0.0,
+   "upper": 418.0
+  },
+  {
+   "name": "paper_time14",
+   "min": 0.0,
+   "max": 41695.0,
+   "lower": 0.0,
+   "upper": 458645.0
+  },
+  {
+   "name": "pressure_mean14",
+   "min": 0.0,
+   "max": 2009.902066,
+   "lower": 0.0,
+   "upper": 22108.922726
+  },
+  {
+   "name": "pressure_var14",
+   "min": 0.0,
+   "max": 323093.7334,
+   "lower": 0.0,
+   "upper": 3554031.0674
+  },
+  {
+   "name": "total_time14",
+   "min": 2815.0,
+   "max": 2567955.0,
+   "lower": 0.0,
+   "upper": 28219355.0
+  },
+  {
+   "name": "air_time15",
+   "min": 1110.0,
+   "max": 335890.0,
+   "lower": 0.0,
+   "upper": 3683690.0
+  },
+  {
+   "name": "disp_index15",
+   "min": 4.3e-06,
+   "max": 3.07e-05,
+   "lower": 0.0,
+   "upper": 0.0002947
+  },
+  {
+   "name": "gmrt_in_air15",
+   "min": 44.3641207,
+   "max": 366.5661194,
+   "lower": 0.0,
+   "upper": 3588.5861063999996
+  },
+  {
+   "name": "gmrt_on_paper15",
+   "min": 31.26756608,
+   "max": 477.5060719,
+   "lower": 0.0,
+   "upper": 4939.8911301
+  },
+  {
+   "name": "max_x_extension15",
+   "min": 727.0,
+   "max": 4979.0,
+   "lower": 0.0,
+   "upper": 47499.0
+  },
+  {
+   "name": "max_y_extension15",
+   "min": 1454.0,
+   "max": 15758.0,
+   "lower": 0.0,
+   "upper": 158798.0
+  },
+  {
+   "name": "mean_acc_in_air15",
+   "min": 0.127002307,
+   "max": 1.736446249,
+   "lower": 0.0,
+   "upper": 17.830885669
+  },
+  {
+   "name": "mean_acc_on_paper15",
+   "min": 0.066746998,
+   "max": 0.314622965,
+   "lower": 0.0,
+   "upper": 2.7933826349999995
+  },
+  {
+   "name": "mean_gmrt15",
+   "min": 47.18184724,
+   "max": 363.3911021,
+   "lower": 0.0,
+   "upper": 3525.4836506999995
+  },
+  {
+   "name": "mean_jerk_in_air15",
+   "min": 0.0189351,
+   "max": 0.335200277,
+   "lower": 0.0,
+   "upper": 3.4978520470000003
+  },
+  {
+   "name": "mean_jerk_on_paper15",
+   "min": 0.008295994,
+   "max": 0.029570474,
+   "lower": 0.0,
+   "upper": 0.24231527399999997
+  },
+  {
+   "name": "mean_speed_in_air15",
+   "min": 0.728483121,
+   "max": 7.891350175,
+   "lower": 0.0,
+   "upper": 79.520020715
+  },
+  {
+   "name": "mean_speed_on_paper15",
+   "min": 0.445705633,
+   "max": 7.705221828,
+   "lower": 0.0,
+   "upper": 80.30038377800001
+  },
+  {
+   "name": "num_of_pendown15",
+   "min": 4.0,
+   "max": 38.0,
+   "lower": 0.0,
+   "upper": 378.0
+  },
+  {
+   "name": "paper_time15",
+   "min": 2155.0,
+   "max": 37290.0,
+   "lower": 0.0,
+   "upper": 388640.0
+  },
+  {
+   "name": "pressure_mean15",
+   "min": 338.9728897,
+   "max": 2017.276458,
+   "lower": 0.0,
+   "upper": 18800.312141000002
+  },
+  {
+   "name": "pressure_var15",
+   "min": 25724.27562,
+   "max": 435098.6724,
+   "lower": 0.0,
+   "upper": 4528842.640199999
+  },
+  {
+   "name": "total_time15",
+   "min": 5195.0,
+   "max": 369275.0,
+   "lower": 0.0,
+   "upper": 4010075.0
+  },
+  {
+   "name": "air_time16",
+   "min": 205.0,
+   "max": 54460.0,
+   "lower": 0.0,
+   "upper": 597010.0
+  },
+  {
+   "name": "disp_index16",
+   "min": 0.0,
+   "max": 2.83e-05,
+   "lower": 0.0,
+   "upper": 0.0003113
+  },
+  {
+   "name": "gmrt_in_air16",
+   "min": 32.02340682,
+   "max": 1094.477075,
+   "lower": 0.0,
+   "upper": 11719.013756800001
+  },
+  {
+   "name": "gmrt_on_paper16",
+   "min": 0.0,
+   "max": 517.928849,
+   "lower": 0.0,
+   "upper": 5697.217339
+  },
+  {
+   "name": "max_x_extension16",
+   "min": 0.0,
+   "max": 12266.0,
+   "lower": 0.0,
+   "upper": 134926.0
+  },
+  {
+   "name": "max_y_extension16",
+   "min": 0.0,
+   "max": 14671.0,
+   "lower": 0.0,
+   "upper": 161381.0
+  },
+  {
+   "name": "mean_acc_in_air16",
+   "min": 0.140394612,
+   "max": 3.2792424,
+   "lower": 0.0,
+   "upper": 34.66772028
+  },
+  {
+   "name": "mean_acc_on_paper16",
+   "min": 0.0,
+   "max": 0.274925853,
+   "lower": 0.0,
+   "upper": 3.024184383
+  },
+  {
+   "name": "mean_gmrt16",
+   "min": 40.80897748,
+   "max": 642.3468988,
+   "lower": 0.0,
+   "upper": 6657.726112
+  },
+  {
+   "name": "mean_jerk_in_air16",
+   "min": 0.01860561,
+   "max": 0.644829445,
+   "lower": 0.0,
+   "upper": 6.907067794999999
+  },
+  {
+   "name": "mean_jerk_on_paper16",
+   "min": 0.0,
+   "max": 0.026414575,
+   "lower": 0.0,
+   "upper": 0.290560325
+  },
+  {
+   "name": "mean_speed_in_air16",
+   "min": 0.682483674,
+   "max": 10.12646774,
+   "lower": 0.0,
+   "upper": 104.5663084
+  },
+  {
+   "name": "mean_speed_on_paper16",
+   "min": 0.0,
+   "max": 8.560684182,
+   "lower": 0.0,
+   "upper": 94.167526002
+  },
+  {
+   "name": "num_of_pendown16",
+   "min": 0.0,
+   "max": 34.0,
+   "lower": 0.0,
+   "upper": 374.0
+  },
+  {
+   "name": "paper_time16",
+   "min": 0.0,
+   "max": 20105.0,
+   "lower": 0.0,
+   "upper": 221155.0
+  },
+  {
+   "name": "pressure_mean16",
+   "min": 0.0,
+   "max": 2033.985965,
+   "lower": 0.0,
+   "upper": 22373.845615000002
+  },
+  {
+   "name": "pressure_var16",
+   "min": 0.0,
+   "max": 550332.0037,
+   "lower": 0.0,
+   "upper": 6053652.040700001
+  },
+  {
+   "name": "total_time16",
+   "min": 1630.0,
+   "max": 63585.0,
+   "lower": 0.0,
+   "upper": 683135.0
+  },
+  {
+   "name": "air_time17",
+   "min": 850.0,
+   "max": 863930.0,
+   "lower": 0.0,
+   "upper": 9494730.0
+  },
+  {
+   "name": "disp_index17",
+   "min": 3.17e-06,
+   "max": 4.73e-05,
+   "lower": 0.0,
+   "upper": 0.0004886
+  },
+  {
+   "name": "gmrt_in_air17",
+   "min": 68.59808208,
+   "max": 938.5343189,
+   "lower": 0.0,
+   "upper": 9637.8966871
+  },
+  {
+   "name": "gmrt_on_paper17",
+   "min": 46.29626402,
+   "max": 443.6705467,
+   "lower": 0.0,
+   "upper": 4417.4133735
+  },
+  {
+   "name": "max_x_extension17",
+   "min": 836.0,
+   "max": 13214.0,
+   "lower": 0.0,
+   "upper": 136994.0
+  },
+  {
+   "name": "max_y_extension17",
+   "min": 2926.0,
+   "max": 16176.0,
+   "lower": 0.0,
+   "upper": 148676.0
+  },
+  {
+   "name": "mean_acc_in_air17",
+   "min": 0.218801014,
+   "max": 4.913143689,
+   "lower": 0.0,
+   "upper": 51.856570439
+  },
+  {
+   "name": "mean_acc_on_paper17",
+   "min": 0.110598516,
+   "max": 0.251165019,
+   "lower": 0.0,
+   "upper": 1.6568300490000003
+  },
+  {
+   "name": "mean_gmrt17",
+   "min": 72.18079845,
+   "max": 630.9524923,
+   "lower": 0.0,
+   "upper": 6218.6694308
+  },
+  {
+   "name": "mean_jerk_in_air17",
+   "min": 0.024377627,
+   "max": 0.9750073,
+   "lower": 0.0,
+   "upper": 10.48130403
+  },
+  {
+   "name": "mean_jerk_on_paper17",
+   "min": 0.014763226,
+   "max": 0.02798327,
+   "lower": 0.0,
+   "upper": 0.16018371
+  },
+  {
+   "name": "mean_speed_in_air17",
+   "min": 1.302598195,
+   "max": 17.31905045,
+   "lower": 0.0,
+   "upper": 177.48357299999995
+  },
+  {
+   "name": "mean_speed_on_paper17",
+   "min": 0.536306574,
+   "max": 6.07009088,
+   "lower": 0.0,
+   "upper": 61.40793394000001
+  },
+  {
+   "name": "num_of_pendown17",
+   "min": 4.0,
+   "max": 85.0,
+   "lower": 0.0,
+   "upper": 895.0
+  },
+  {
+   "name": "paper_time17",
+   "min": 1405.0,
+   "max": 106030.0,
+   "lower": 0.0,
+   "upper": 1152280.0
+  },
+  {
+   "name": "pressure_mean17",
+   "min": 364.8487738,
+   "max": 2007.677258,
+   "lower": 0.0,
+   "upper": 18435.962099999997
+  },
+  {
+   "name": "pressure_var17",
+   "min": 25135.48476,
+   "max": 423923.6347,
+   "lower": 0.0,
+   "upper": 4411805.134099999
+  },
+  {
+   "name": "total_time17",
+   "min": 2275.0,
+   "max": 882690.0,
+   "lower": 0.0,
+   "upper": 9686840.0
+  },
+  {
+   "name": "air_time18",
+   "min": 245.0,
+   "max": 67295.0,
+   "lower": 0.0,
+   "upper": 737795.0
+  },
+  {
+   "name": "disp_index18",
+   "min": 0.0,
+   "max": 2.94e-05,
+   "lower": 0.0,
+   "upper": 0.0003234
+  },
+  {
+   "name": "gmrt_in_air18",
+   "min": 26.78329827,
+   "max": 1381.017503,
+   "lower": 0.0,
+   "upper": 14923.3595503
+  },
+  {
+   "name": "gmrt_on_paper18",
+   "min": 0.0,
+   "max": 410.7436334,
+   "lower": 0.0,
+   "upper": 4518.1799674
+  },
+  {
+   "name": "max_x_extension18",
+   "min": 0.0,
+   "max": 8459.0,
+   "lower": 0.0,
+   "upper": 93049.0
+  },
+  {
+   "name": "max_y_extension18",
+   "min": 0.0,
+   "max": 11009.0,
+   "lower": 0.0,
+   "upper": 121099.0
+  },
+  {
+   "name": "mean_acc_in_air18",
+   "min": 0.094926416,
+   "max": 3.204440014,
+   "lower": 0.0,
+   "upper": 34.299575994
+  },
+  {
+   "name": "mean_acc_on_paper18",
+   "min": 0.0,
+   "max": 0.293575572,
+   "lower": 0.0,
+   "upper": 3.229331292
+  },
+  {
+   "name": "mean_gmrt18",
+   "min": 51.96899116,
+   "max": 836.1543553,
+   "lower": 0.0,
+   "upper": 8678.0079967
+  },
+  {
+   "name": "mean_jerk_in_air18",
+   "min": 0.013163114,
+   "max": 0.626246749,
+   "lower": 0.0,
+   "upper": 6.757083098999999
+  },
+  {
+   "name": "mean_jerk_on_paper18",
+   "min": 0.0,
+   "max": 0.029256305,
+   "lower": 0.0,
+   "upper": 0.321819355
+  },
+  {
+   "name": "mean_speed_in_air18",
+   "min": 0.463386654,
+   "max": 25.15018909,
+   "lower": 0.0,
+   "upper": 272.01821345
+  },
+  {
+   "name": "mean_speed_on_paper18",
+   "min": 0.0,
+   "max": 7.179519579,
+   "lower": 0.0,
+   "upper": 78.974715369
+  },
+  {
+   "name": "num_of_pendown18",
+   "min": 0.0,
+   "max": 86.0,
+   "lower": 0.0,
+   "upper": 946.0
+  },
+  {
+   "name": "paper_time18",
+   "min": 0.0,
+   "max": 27700.0,
+   "lower": 0.0,
+   "upper": 304700.0
+  },
+  {
+   "name": "pressure_mean18",
+   "min": 0.0,
+   "max": 2022.042056,
+   "lower": 0.0,
+   "upper": 22242.462615999997
+  },
+  {
+   "name": "pressure_var18",
+   "min": 0.0,
+   "max": 492977.7314,
+   "lower": 0.0,
+   "upper": 5422755.0454
+  },
+  {
+   "name": "total_time18",
+   "min": 1340.0,
+   "max": 94995.0,
+   "lower": 0.0,
+   "upper": 1031545.0
+  },
+  {
+   "name": "air_time19",
+   "min": 4000.0,
+   "max": 9170100.0,
+   "lower": 0.0,
+   "upper": 100831100.0
+  },
+  {
+   "name": "disp_index19",
+   "min": 4.43e-06,
+   "max": 3.83e-05,
+   "lower": 0.0,
+   "upper": 0.000377
+  },
+  {
+   "name": "gmrt_in_air19",
+   "min": 61.27270702,
+   "max": 278.1408614,
+   "lower": 0.0,
+   "upper": 2446.8224052000005
+  },
+  {
+   "name": "gmrt_on_paper19",
+   "min": 51.30634181,
+   "max": 273.0425789,
+   "lower": 0.0,
+   "upper": 2490.4049498000004
+  },
+  {
+   "name": "max_x_extension19",
+   "min": 939.0,
+   "max": 15440.0,
+   "lower": 0.0,
+   "upper": 160450.0
+  },
+  {
+   "name": "max_y_extension19",
+   "min": 2839.0,
+   "max": 16820.0,
+   "lower": 0.0,
+   "upper": 156630.0
+  },
+  {
+   "name": "mean_acc_in_air19",
+   "min": 0.1736385,
+   "max": 1.509212173,
+   "lower": 0.0,
+   "upper": 14.864948903
+  },
+  {
+   "name": "mean_acc_on_paper19",
+   "min": 0.117689414,
+   "max": 0.221072406,
+   "lower": 0.0,
+   "upper": 1.2549023259999998
+  },
+  {
+   "name": "mean_gmrt19",
+   "min": 56.28952441,
+   "max": 247.4310697,
+   "lower": 0.0,
+   "upper": 2158.8465226000003
+  },
+  {
+   "name": "mean_jerk_in_air19",
+   "min": 0.021736952,
+   "max": 0.287457664,
+   "lower": 0.0,
+   "upper": 2.9446647840000004
+  },
+  {
+   "name": "mean_jerk_on_paper19",
+   "min": 0.013432091,
+   "max": 0.026808173,
+   "lower": 0.0,
+   "upper": 0.160568993
+  },
+  {
+   "name": "mean_speed_in_air19",
+   "min": 1.22460533,
+   "max": 5.605655073,
+   "lower": 0.0,
+   "upper": 49.416152503
+  },
+  {
+   "name": "mean_speed_on_paper19",
+   "min": 0.69770194,
+   "max": 4.314728882,
+   "lower": 0.0,
+   "upper": 40.484998301999994
+  },
+  {
+   "name": "num_of_pendown19",
+   "min": 9.0,
+   "max": 109.0,
+   "lower": 0.0,
+   "upper": 1109.0
+  },
+  {
+   "name": "paper_time19",
+   "min": 2760.0,
+   "max": 85710.0,
+   "lower": 0.0,
+   "upper": 915210.0
+  },
+  {
+   "name": "pressure_mean19",
+   "min": 508.1633798,
+   "max": 1981.520709,
+   "lower": 0.0,
+   "upper": 16715.094000999998
+  },
+  {
+   "name": "pressure_var19",
+   "min": 46837.96082,
+   "max": 304247.9835,
+   "lower": 0.0,
+   "upper": 2878348.2103
+  },
+  {
+   "name": "total_time19",
+   "min": 6760.0,
+   "max": 9206165.0,
+   "lower": 0.0,
+   "upper": 101200215.0
+  },
+  {
+   "name": "air_time20",
+   "min": 1280.0,
+   "max": 313925.0,
+   "lower": 0.0,
+   "upper": 3440375.0
+  },
+  {
+   "name": "disp_index20",
+   "min": 5.96e-06,
+   "max": 5.1e-05,
+   "lower": 0.0,
+   "upper": 0.0005014
+  },
+  {
+   "name": "gmrt_in_air20",
+   "min": 55.11722265,
+   "max": 445.7545506,
+   "lower": 0.0,
+   "upper": 4352.127830099999
+  },
+  {
+   "name": "gmrt_on_paper20",
+   "min": 20.41344152,
+   "max": 322.9678202,
+   "lower": 0.0,
+   "upper": 3348.511607
+  },
+  {
+   "name": "max_x_extension20",
+   "min": 647.0,
+   "max": 13154.0,
+   "lower": 0.0,
+   "upper": 138224.0
+  },
+  {
+   "name": "max_y_extension20",
+   "min": 4908.0,
+   "max": 17547.0,
+   "lower": 0.0,
+   "upper": 143937.0
+  },
+  {
+   "name": "mean_acc_in_air20",
+   "min": 0.144951251,
+   "max": 2.401356719,
+   "lower": 0.0,
+   "upper": 24.965411398999997
+  },
+  {
+   "name": "mean_acc_on_paper20",
+   "min": 0.088544815,
+   "max": 0.269551649,
+   "lower": 0.0,
+   "upper": 2.079619989
+  },
+  {
+   "name": "mean_gmrt20",
+   "min": 50.31408606,
+   "max": 319.7171506,
+   "lower": 0.0,
+   "upper": 3013.747796
+  },
+  {
+   "name": "mean_jerk_in_air20",
+   "min": 0.018173538,
+   "max": 0.46500778,
+   "lower": 0.0,
+   "upper": 4.9333502
+  },
+  {
+   "name": "mean_jerk_on_paper20",
+   "min": 0.010794571,
+   "max": 0.028166746,
+   "lower": 0.0,
+   "upper": 0.201888496
+  },
+  {
+   "name": "mean_speed_in_air20",
+   "min": 1.071479848,
+   "max": 9.413026395,
+   "lower": 0.0,
+   "upper": 92.828491865
+  },
+  {
+   "name": "mean_speed_on_paper20",
+   "min": 0.332371352,
+   "max": 6.322301633,
+   "lower": 0.0,
+   "upper": 66.221604443
+  },
+  {
+   "name": "num_of_pendown20",
+   "min": 5.0,
+   "max": 40.0,
+   "lower": 0.0,
+   "upper": 390.0
+  },
+  {
+   "name": "paper_time20",
+   "min": 3560.0,
+   "max": 64415.0,
+   "lower": 0.0,
+   "upper": 672965.0
+  },
+  {
+   "name": "pressure_mean20",
+   "min": 574.8741809,
+   "max": 2007.344116,
+   "lower": 0.0,
+   "upper": 16332.043467
+  },
+  {
+   "name": "pressure_var20",
+   "min": 40221.28056,
+   "max": 420932.3828,
+   "lower": 0.0,
+   "upper": 4228043.4052
+  },
+  {
+   "name": "total_time20",
+   "min": 5545.0,
+   "max": 327820.0,
+   "lower": 0.0,
+   "upper": 3550570.0
+  },
+  {
+   "name": "air_time21",
+   "min": 390.0,
+   "max": 70730.0,
+   "lower": 0.0,
+   "upper": 774130.0
+  },
+  {
+   "name": "disp_index21",
+   "min": 9.91e-06,
+   "max": 8.04e-05,
+   "lower": 0.0,
+   "upper": 0.0007853
+  },
+  {
+   "name": "gmrt_in_air21",
+   "min": 122.9973081,
+   "max": 1594.752365,
+   "lower": 0.0,
+   "upper": 16312.302934
+  },
+  {
+   "name": "gmrt_on_paper21",
+   "min": 31.86556936,
+   "max": 370.4217613,
+   "lower": 0.0,
+   "upper": 3755.9836807
+  },
+  {
+   "name": "max_x_extension21",
+   "min": 1494.0,
+   "max": 11472.0,
+   "lower": 0.0,
+   "upper": 111252.0
+  },
+  {
+   "name": "max_y_extension21",
+   "min": 3240.0,
+   "max": 18460.0,
+   "lower": 0.0,
+   "upper": 170660.0
+  },
+  {
+   "name": "mean_acc_in_air21",
+   "min": 0.1436042,
+   "max": 7.445749293,
+   "lower": 0.0,
+   "upper": 80.467200223
+  },
+  {
+   "name": "mean_acc_on_paper21",
+   "min": 0.052123627,
+   "max": 0.202928465,
+   "lower": 0.0,
+   "upper": 1.710976845
+  },
+  {
+   "name": "mean_gmrt21",
+   "min": 90.20056541,
+   "max": 849.9268164,
+   "lower": 0.0,
+   "upper": 8447.1893263
+  },
+  {
+   "name": "mean_jerk_in_air21",
+   "min": 0.018563373,
+   "max": 1.471477621,
+   "lower": 0.0,
+   "upper": 16.000620101
+  },
+  {
+   "name": "mean_jerk_on_paper21",
+   "min": 0.00709395,
+   "max": 0.018932389,
+   "lower": 0.0,
+   "upper": 0.137316779
+  },
+  {
+   "name": "mean_speed_in_air21",
+   "min": 1.01502599,
+   "max": 25.74037596,
+   "lower": 0.0,
+   "upper": 272.99387566
+  },
+  {
+   "name": "mean_speed_on_paper21",
+   "min": 0.539634907,
+   "max": 6.948485597,
+   "lower": 0.0,
+   "upper": 71.036992497
+  },
+  {
+   "name": "num_of_pendown21",
+   "min": 1.0,
+   "max": 92.0,
+   "lower": 0.0,
+   "upper": 1002.0
+  },
+  {
+   "name": "paper_time21",
+   "min": 7095.0,
+   "max": 136955.0,
+   "lower": 0.0,
+   "upper": 1435555.0
+  },
+  {
+   "name": "pressure_mean21",
+   "min": 641.0340031,
+   "max": 2044.082529,
+   "lower": 0.0,
+   "upper": 16074.567788
+  },
+  {
+   "name": "pressure_var21",
+   "min": 2419.780909,
+   "max": 325040.8775,
+   "lower": 0.0,
+   "upper": 3551251.8434099997
+  },
+  {
+   "name": "total_time21",
+   "min": 9685.0,
+   "max": 195795.0,
+   "lower": 0.0,
+   "upper": 2056895.0
+  },
+  {
+   "name": "air_time22",
+   "min": 800.0,
+   "max": 1483980.0,
+   "lower": 0.0,
+   "upper": 16315780.0
+  },
+  {
+   "name": "disp_index22",
+   "min": 4.68e-06,
+   "max": 1.79e-05,
+   "lower": 0.0,
+   "upper": 0.00015010000000000002
+  },
+  {
+   "name": "gmrt_in_air22",
+   "min": 58.08730906,
+   "max": 304.9208815,
+   "lower": 0.0,
+   "upper": 2773.2566059
+  },
+  {
+   "name": "gmrt_on_paper22",
+   "min": 26.73545339,
+   "max": 376.723102,
+   "lower": 0.0,
+   "upper": 3876.5995881
+  },
+  {
+   "name": "max_x_extension22",
+   "min": 551.0,
+   "max": 4320.0,
+   "lower": 0.0,
+   "upper": 42010.0
+  },
+  {
+   "name": "max_y_extension22",
+   "min": 3782.0,
+   "max": 10317.0,
+   "lower": 0.0,
+   "upper": 75667.0
+  },
+  {
+   "name": "mean_acc_in_air22",
+   "min": 0.149683406,
+   "max": 1.171408552,
+   "lower": 0.0,
+   "upper": 11.388660011999999
+  },
+  {
+   "name": "mean_acc_on_paper22",
+   "min": 0.100839751,
+   "max": 0.269158683,
+   "lower": 0.0,
+   "upper": 1.952348003
+  },
+  {
+   "name": "mean_gmrt22",
+   "min": 57.30008941,
+   "max": 303.5761994,
+   "lower": 0.0,
+   "upper": 2766.3372993
+  },
+  {
+   "name": "mean_jerk_in_air22",
+   "min": 0.018455785,
+   "max": 0.219737979,
+   "lower": 0.0,
+   "upper": 2.232559919
+  },
+  {
+   "name": "mean_jerk_on_paper22",
+   "min": 0.011745038,
+   "max": 0.03001171,
+   "lower": 0.0,
+   "upper": 0.21267843
+  },
+  {
+   "name": "mean_speed_in_air22",
+   "min": 0.979261435,
+   "max": 6.175674233,
+   "lower": 0.0,
+   "upper": 58.139802213
+  },
+  {
+   "name": "mean_speed_on_paper22",
+   "min": 0.359459405,
+   "max": 6.026307427,
+   "lower": 0.0,
+   "upper": 62.694787647
+  },
+  {
+   "name": "num_of_pendown22",
+   "min": 7.0,
+   "max": 29.0,
+   "lower": 0.0,
+   "upper": 249.0
+  },
+  {
+   "name": "paper_time22",
+   "min": 2250.0,
+   "max": 42935.0,
+   "lower": 0.0,
+   "upper": 449785.0
+  },
+  {
+   "name": "pressure_mean22",
+   "min": 678.6046512,
+   "max": 1986.737877,
+   "lower": 0.0,
+   "upper": 15068.070135
+  },
+  {
+   "name": "pressure_var22",
+   "min": 59894.53417,
+   "max": 495335.0637,
+   "lower": 0.0,
+   "upper": 4849740.359
+  },
+  {
+   "name": "total_time22",
+   "min": 4035.0,
+   "max": 1489270.0,
+   "lower": 0.0,
+   "upper": 16341620.0
+  },
+  {
+   "name": "air_time23",
+   "min": 1710.0,
+   "max": 292670.0,
+   "lower": 0.0,
+   "upper": 3202270.0
+  },
+  {
+   "name": "disp_index23",
+   "min": 4.92e-06,
+   "max": 1.78e-05,
+   "lower": 0.0,
+   "upper": 0.00014659999999999999
+  },
+  {
+   "name": "gmrt_in_air23",
+   "min": 54.18871074,
+   "max": 331.1918169,
+   "lower": 0.0,
+   "upper": 3101.2228785
+  },
+  {
+   "name": "gmrt_on_paper23",
+   "min": 40.84819674,
+   "max": 441.2585578,
+   "lower": 0.0,
+   "upper": 4445.3621684
+  },
+  {
+   "name": "max_x_extension23",
+   "min": 528.0,
+   "max": 10766.0,
+   "lower": 0.0,
+   "upper": 113146.0
+  },
+  {
+   "name": "max_y_extension23",
+   "min": 3533.0,
+   "max": 18697.0,
+   "lower": 0.0,
+   "upper": 170337.0
+  },
+  {
+   "name": "mean_acc_in_air23",
+   "min": 0.131996092,
+   "max": 0.769985904,
+   "lower": 0.0,
+   "upper": 7.149884024
+  },
+  {
+   "name": "mean_acc_on_paper23",
+   "min": 0.088643756,
+   "max": 0.297567147,
+   "lower": 0.0,
+   "upper": 2.3868010569999996
+  },
+  {
+   "name": "mean_gmrt23",
+   "min": 58.78534184,
+   "max": 334.1055138,
+   "lower": 0.0,
+   "upper": 3087.3072334
+  },
+  {
+   "name": "mean_jerk_in_air23",
+   "min": 0.018213528,
+   "max": 0.139370238,
+   "lower": 0.0,
+   "upper": 1.3509373379999998
+  },
+  {
+   "name": "mean_jerk_on_paper23",
+   "min": 0.01033333,
+   "max": 0.028632118,
+   "lower": 0.0,
+   "upper": 0.21161999800000006
+  },
+  {
+   "name": "mean_speed_in_air23",
+   "min": 1.032930958,
+   "max": 6.420649542,
+   "lower": 0.0,
+   "upper": 60.297835381999995
+  },
+  {
+   "name": "mean_speed_on_paper23",
+   "min": 0.429307349,
+   "max": 7.219390713,
+   "lower": 0.0,
+   "upper": 75.120224353
+  },
+  {
+   "name": "num_of_pendown23",
+   "min": 9.0,
+   "max": 24.0,
+   "lower": 0.0,
+   "upper": 174.0
+  },
+  {
+   "name": "paper_time23",
+   "min": 2375.0,
+   "max": 33860.0,
+   "lower": 0.0,
+   "upper": 348710.0
+  },
+  {
+   "name": "pressure_mean23",
+   "min": 487.2016546,
+   "max": 1995.542169,
+   "lower": 0.0,
+   "upper": 17078.947313
+  },
+  {
+   "name": "pressure_var23",
+   "min": 28616.42573,
+   "max": 464754.1433,
+   "lower": 0.0,
+   "upper": 4826131.318999999
+  },
+  {
+   "name": "total_time23",
+   "min": 5005.0,
+   "max": 297195.0,
+   "lower": 0.0,
+   "upper": 3219095.0
+  },
+  {
+   "name": "air_time24",
+   "min": 8850.0,
+   "max": 318330.0,
+   "lower": 0.0,
+   "upper": 3413130.0
+  },
+  {
+   "name": "disp_index24",
+   "min": 7.29e-06,
+   "max": 4.72e-05,
+   "lower": 0.0,
+   "upper": 0.0004463
+  },
+  {
+   "name": "gmrt_in_air24",
+   "min": 51.22016995,
+   "max": 510.6151457,
+   "lower": 0.0,
+   "upper": 5104.5649032
+  },
+  {
+   "name": "gmrt_on_paper24",
+   "min": 40.59304104,
+   "max": 576.7760004,
+   "lower": 0.0,
+   "upper": 5938.605594000001
+  },
+  {
+   "name": "max_x_extension24",
+   "min": 1884.0,
+   "max": 16379.0,
+   "lower": 0.0,
+   "upper": 161329.0
+  },
+  {
+   "name": "max_y_extension24",
+   "min": 1777.0,
+   "max": 16313.0,
+   "lower": 0.0,
+   "upper": 161673.0
+  },
+  {
+   "name": "mean_acc_in_air24",
+   "min": 0.154964691,
+   "max": 2.55729665,
+   "lower": 0.0,
+   "upper": 26.58061624
+  },
+  {
+   "name": "mean_acc_on_paper24",
+   "min": 0.062484002,
+   "max": 0.281645685,
+   "lower": 0.0,
+   "upper": 2.473262515
+  },
+  {
+   "name": "mean_gmrt24",
+   "min": 56.76188344,
+   "max": 543.6955731,
+   "lower": 0.0,
+   "upper": 5413.0324697
+  },
+  {
+   "name": "mean_jerk_in_air24",
+   "min": 0.019970343,
+   "max": 0.49485465,
+   "lower": 0.0,
+   "upper": 5.24369772
+  },
+  {
+   "name": "mean_jerk_on_paper24",
+   "min": 0.008333013,
+   "max": 0.030773124,
+   "lower": 0.0,
+   "upper": 0.255174234
+  },
+  {
+   "name": "mean_speed_in_air24",
+   "min": 1.027825522,
+   "max": 9.558544463,
+   "lower": 0.0,
+   "upper": 94.86573387300001
+  },
+  {
+   "name": "mean_speed_on_paper24",
+   "min": 0.578824682,
+   "max": 8.500361573,
+   "lower": 0.0,
+   "upper": 87.71573048299999
+  },
+  {
+   "name": "num_of_pendown24",
+   "min": 2.0,
+   "max": 98.0,
+   "lower": 0.0,
+   "upper": 1058.0
+  },
+  {
+   "name": "paper_time24",
+   "min": 4655.0,
+   "max": 65555.0,
+   "lower": 0.0,
+   "upper": 674555.0
+  },
+  {
+   "name": "pressure_mean24",
+   "min": 663.3254034,
+   "max": 1971.466121,
+   "lower": 0.0,
+   "upper": 15052.873296999996
+  },
+  {
+   "name": "pressure_var24",
+   "min": 80201.29579,
+   "max": 506711.681,
+   "lower": 0.0,
+   "upper": 4771815.5331
+  },
+  {
+   "name": "total_time24",
+   "min": 15375.0,
+   "max": 358665.0,
+   "lower": 0.0,
+   "upper": 3791565.0
+  },
+  {
+   "name": "air_time25",
+   "min": 8305.0,
+   "max": 5629120.0,
+   "lower": 0.0,
+   "upper": 61837270.0
+  },
+  {
+   "name": "disp_index25",
+   "min": 2.95e-05,
+   "max": 9.28e-05,
+   "lower": 0.0,
+   "upper": 0.0007258000000000001
+  },
+  {
+   "name": "gmrt_in_air25",
+   "min": 75.26019769,
+   "max": 565.4691946,
+   "lower": 0.0,
+   "upper": 5467.559163700001
+  },
+  {
+   "name": "gmrt_on_paper25",
+   "min": 64.59586877,
+   "max": 357.3105384,
+   "lower": 0.0,
+   "upper": 3284.4572347000003
+  },
+  {
+   "name": "max_x_extension25",
+   "min": 2386.0,
+   "max": 14304.0,
+   "lower": 0.0,
+   "upper": 133484.0
+  },
+  {
+   "name": "max_y_extension25",
+   "min": 10474.0,
+   "max": 20172.0,
+   "lower": 0.0,
+   "upper": 117152.0
+  },
+  {
+   "name": "mean_acc_in_air25",
+   "min": 0.19994924,
+   "max": 1.949432667,
+   "lower": 0.0,
+   "upper": 19.444266937
+  },
+  {
+   "name": "mean_acc_on_paper25",
+   "min": 0.118686206,
+   "max": 0.269825314,
+   "lower": 0.0,
+   "upper": 1.7812163939999996
+  },
+  {
+   "name": "mean_gmrt25",
+   "min": 69.92803323,
+   "max": 437.3732672,
+   "lower": 0.0,
+   "upper": 4111.8256069
+  },
+  {
+   "name": "mean_jerk_in_air25",
+   "min": 0.030169378,
+   "max": 0.375077723,
+   "lower": 0.0,
+   "upper": 3.8241611729999994
+  },
+  {
+   "name": "mean_jerk_on_paper25",
+   "min": 0.014986857,
+   "max": 0.029226909,
+   "lower": 0.0,
+   "upper": 0.171627429
+  },
+  {
+   "name": "mean_speed_in_air25",
+   "min": 1.323564589,
+   "max": 10.41671523,
+   "lower": 0.0,
+   "upper": 101.34822163999999
+  },
+  {
+   "name": "mean_speed_on_paper25",
+   "min": 0.950248883,
+   "max": 5.602908901,
+   "lower": 0.0,
+   "upper": 52.129509081
+  },
+  {
+   "name": "num_of_pendown25",
+   "min": 32.0,
+   "max": 209.0,
+   "lower": 0.0,
+   "upper": 1979.0
+  },
+  {
+   "name": "paper_time25",
+   "min": 15930.0,
+   "max": 139575.0,
+   "lower": 0.0,
+   "upper": 1376025.0
+  },
+  {
+   "name": "pressure_mean25",
+   "min": 474.0494622,
+   "max": 1999.775983,
+   "lower": 0.0,
+   "upper": 17257.041191
+  },
+  {
+   "name": "pressure_var25",
+   "min": 26984.92666,
+   "max": 352981.85,
+   "lower": 0.0,
+   "upper": 3612951.0834
+  },
+  {
+   "name": "total_time25",
+   "min": 29980.0,
+   "max": 5704200.0,
+   "lower": 0.0,
+   "upper": 62446400.0
+  }
+ ]
+}

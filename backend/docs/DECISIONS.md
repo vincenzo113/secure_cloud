@@ -1,0 +1,290 @@
+# Decisioni di progetto del backend
+
+Registro delle scelte non definite dal prompt o dal report (WP0), con la motivazione. Per ogni voce: contesto,
+alternative considerate, decisione. Le voci marcate *(AI)* sono state discusse con il supporto dell'assistente AI,
+come richiesto dal report per ogni WP.
+
+## D1. Migrazione del paziente *(AI)*
+- **Contesto**: il report dice solo che il medico "può richiedere la migrazione di un paziente".
+- **Alternative**: (a) il medico trasferisce direttamente; (b) il medico destinatario accetta; (c) approvazione
+  dell'amministratore.
+- **Decisione**: (c). Il medico proprietario crea la richiesta indicando il medico destinatario; l'amministratore
+  approva o rifiuta vedendo solo lo pseudonimo del paziente e i nomi dei due medici, mai dati clinici; con
+  l'approvazione cambia `owner_doctor_id`. Una sola richiesta `pending` per paziente; il richiedente può annullarla.
+
+## D2. Pseudonimo del paziente *(AI)*
+- **Decisione**: l'UUID v4 casuale generato dal backend è lo pseudonimo esposto dall'API. Nome e data di nascita
+  sono facoltativi e salvati cifrati (AES-256-GCM, chiave da variabile d'ambiente con id per la rotazione).
+
+## D3. Versione attiva del modello e hash *(AI)*
+- **Contesto**: `model.json` non contiene un hash e `model_training/` non va modificato.
+- **Decisione**: la versione attiva è data da `MODEL_VERSION` + `MODEL_SHA256` (hash atteso, da configurazione).
+  Gli artefatti stanno in `backend/models/<versione>/model.json`; la v1 è una copia di
+  `model_training/results/model.json`. All'avvio il servizio rifiuta di partire se il file manca, l'hash non
+  coincide, il JSON non è valido o il suo `model_version` è diverso da `MODEL_VERSION`.
+
+## D4. Il retraining non scrive in `model_training/results/` *(AI)*
+- **Contesto**: il job deve riusare la pipeline di `model_training/` senza duplicarne la logica, ma quei moduli
+  scrivono nei percorsi di `config` (risultati, figure, log, CSV di split, `model.json`).
+- **Alternative**: (a) copiare la pipeline nel backend (duplicazione, vietata); (b) modificare `model_training/`
+  per accettare una cartella di output (vietato senza richiesta); (c) reindirizzare in memoria gli attributi di
+  `config` nel processo del job.
+- **Decisione**: (c). Il job legge prima `dev_set.csv` e `holdout_set.csv` dai percorsi originali, poi imposta
+  `config.MODEL_VERSION` e reindirizza `RESULTS_DIR`, `FIGURES_DIR`, `MODEL_PATH`, `LOG_PATH`, `DEV_PATH`,
+  `HOLDOUT_PATH`, `DROPPED_PATH` verso `backend/models/<versione>/`. I parametri di default legati al momento
+  dell'import (es. `export_model(path=config.MODEL_PATH)`) vengono passati esplicitamente. Un test verifica che gli
+  hash SHA-256 di tutti i file di `model_training/results/` siano identici prima e dopo un retraining.
+
+## D5. Dataset e confronto del retraining
+- **Decisione**: niente undersampling né nuovo split. Training = `dev_set.csv` così com'è + casi con diagnosi
+  confermata (pseudonimizzati: nessun identificativo entra nel dataset), esclusi quelli il cui vettore di feature
+  coincide con un record di `holdout_set.csv`. Il candidato si confronta con il modello attivo sempre su
+  `holdout_set.csv` così com'è (hold-out fisso): è `rejected` se ha accuracy minore, o accuracy uguale e ROC-AUC
+  minore.
+- **Motivo dell'esclusione**: un caso dell'hold-out nel training renderebbe il confronto ottimistico.
+
+## D6. Effetto del simulatore sul retraining della demo
+- `scripts/simulate_patients.py` invia per specifica i record di `holdout_set.csv` e usa la colonna `class` come
+  diagnosi confermata. Per D5 tutti questi casi vengono esclusi dal training, quindi nella demo il retraining
+  addestra di fatto sul solo `dev_set.csv` e produce un modello **praticamente uguale a v1** (stesse task, stessi
+  iperparametri; possono cambiare solo dettagli numerici trascurabili). La demo dimostra quindi il flusso
+  (job separato, validazione, registro, hash, approvazione, rollback), non un miglioramento del modello: per
+  quello servirebbero nuovi soggetti reali, esterni al dataset DARWIN.
+
+## D7. File di WP2 già presenti
+- `Dockerfile` (segnaposto) e `.github/workflows/container-scan.yml` alla radice esistevano già e restano come
+  sono. Il vincolo di questo lavoro è non crearne di nuovi: nessun Dockerfile, compose, manifest Kubernetes o
+  configurazione NGINX viene aggiunto.
+
+## D8. Revoca degli access token
+- **Decisione**: lista `revoked_access_tokens` in `credentials_db` con indice su `jti` (chiave primaria) e su
+  `expires_at`. A ogni logout l'API cancella un lotto limitato di righe scadute; `scripts/cleanup_tokens.py` fa la
+  pulizia completa (anche di refresh token e tentativi di login vecchi) ed è pensato per essere schedulato.
+  Ogni richiesta autenticata controlla anche che l'account sia attivo e che il token sia stato emesso dopo
+  l'ultimo cambio di password: una query (~1 ms) che rende la revoca immediata su tutte le repliche.
+
+## D9. Utente DB del job di retraining
+- **Decisione**: quarto utente `retrain_job`. Scrive **solo** in `retrain_jobs` e `model_versions`; legge solo le
+  colonne `id, features, feature_schema_version, confirmed_class` di `assessments`. Non vede `patients` né le PII.
+  Gli eventi operativi del job vanno in `log_db` tramite l'utente `log_app` (solo `INSERT`/`SELECT`).
+
+## D10. Avvio del job di retraining
+- **Decisione**: `POST /api/v1/admin/models/retrain` inserisce un job `queued` e, con `RETRAIN_LAUNCHER=subprocess`
+  (default in locale), lancia `python -m app.jobs.retrain --job-id …` come processo separato. Con
+  `RETRAIN_LAUNCHER=none` il job resta in coda e si esegue a mano (o, in WP3, come Job Kubernetes). Il job prende
+  la riga con `SELECT … FOR UPDATE SKIP LOCKED`, quindi due lanci non eseguono lo stesso job.
+
+## D11. Range plausibili delle feature
+- **Decisione**: generati una volta da `dataset/data.csv` in `app/ml/feature_schema.json` insieme all'ordine
+  canonico delle 450 colonne. Limite inferiore 0 per le colonne sempre ≥ 0 nel dataset, altrimenti
+  `min − 10·(max−min)`; limite superiore `max + 10·(max−min)`. Larghi apposta: devono scartare valori assurdi
+  (errori di unità, overflow), non soggetti reali fuori dal campione di 174 persone.
+
+## D13. Superficie HTTP (milestone a) *(AI)*
+- **Limite del body**: `RequestBodyLimitMiddleware` di Starlette invece di un middleware scritto a mano. FastAPI lo
+  riconosce e risponde 413 anche quando il body arriva a pezzi (chunked); un middleware proprio veniva invece
+  trasformato da FastAPI in un generico 400.
+- **Request id**: un `X-Request-ID` in ingresso viene propagato solo se ben formato (8–64 caratteri
+  `[A-Za-z0-9._-]`), altrimenti se ne genera uno nuovo: evita che un client inietti testo arbitrario nei log.
+- **Log di accesso**: scritto dall'applicazione con il template della route (`/api/v1/patients/{patient_id}`),
+  mai con l'URL reale o la query string. Il log di accesso di Uvicorn è disattivato e i logger di `httpx`/`httpcore`
+  sono limitati a WARNING, perché a livello INFO scrivono URL completi (trovato da un test).
+- **Errori 500**: risposta JSON generica con il solo request id, niente stack trace; header di sicurezza presenti
+  anche sulle risposte di errore.
+- **Header**: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` (le
+  risposte contengono dati clinici), CSP `default-src 'none'` (più permissiva solo su `/docs` e `/redoc`, quando
+  abilitate), HSTS attivabile da configurazione. L'header `server` di Uvicorn è disattivato.
+- **Default sicuri**: senza configurazione `APP_ENV=production`, `/docs` disattivate, nessuna origine CORS; `*`
+  come origine CORS viene rifiutato all'avvio.
+- **`/readyz`**: esegue in parallelo i controlli registrati (modello, database: aggiunti nelle milestone b e d)
+  con timeout di 2 s; restituisce solo `ok`/`fail` per componente, il motivo va nel log.
+
+## D14. Database, utenti e migrazioni (milestone b) *(AI)*
+- **Chi fa cosa**: `scripts/setup_db.py` (una volta, con il superuser) crea i cinque utenti, i tre database più i
+  `*_test`, revoca `CONNECT` e lo schema `public` a `PUBLIC` e concede `CONNECT` solo agli utenti previsti. I
+  privilegi sulle singole tabelle e il trigger append-only stanno **nelle migrazioni**, così sono versionati
+  insieme allo schema. La password del superuser non viene salvata; quelle dei cinque utenti sono generate a caso
+  e scritte solo in `backend/.env`.
+- **Migrazioni**: revisioni iniziali generate con l'autogenerate di Alembic da un database vuoto e riviste a mano
+  (aggiunti GRANT e trigger). Un test confronta lo schema migrato con i modelli ORM, per scoprire divergenze.
+- **Un solo retraining alla volta**: indice unico parziale su `retrain_jobs` per gli stati `queued`/`running`.
+- **Timeout**: connessione 3 s, attesa di una connessione libera nel pool 3 s, `statement_timeout` 5 s e
+  `idle_in_transaction_session_timeout` 10 s impostati per ogni connessione.
+- **Isolamento**: ogni utente applicativo può connettersi solo al proprio database (verificato dai test), e non
+  può creare tabelle. `cred_app` ha `DELETE` solo su `revoked_access_tokens` e `login_attempts` (pulizia delle
+  righe scadute); la pulizia dei `refresh_tokens` scaduti la fa `scripts/cleanup_tokens.py` con l'utente owner.
+- **Limite noto**: l'owner `sc_migrator` potrebbe rimuovere il trigger append-only (è il proprietario delle
+  tabelle). Per questo è usato solo da migrazioni e manutenzione, e le sue credenziali non sono date all'API.
+- **Test**: i messaggi del server PostgreSQL locale sono localizzati (italiano), quindi i test riconoscono i
+  rifiuti dal codice SQLSTATE `42501`, non dal testo.
+
+## D15. Autenticazione (milestone c) *(AI)*
+- **Access token**: JWT HMAC (HS256 di default, solo HS256/384/512 accettati: `none` e algoritmi asimmetrici
+  rifiutati), 15 minuti, claim `sub, role, iat, exp, jti` più `iss`/`aud`. Il `kid` nell'header permette la
+  rotazione: `JWT_PREVIOUS_SECRETS` sono accettati solo in verifica.
+- **Controllo in DB a ogni richiesta** (una query su `credentials_db`): account attivo, ruolo uguale a quello del
+  token, `jti` non revocato, token emesso dopo l'ultimo cambio password. Così logout, disattivazione e cambio
+  password valgono subito su tutte le repliche. Il ruolo usato per l'autorizzazione è quello del DB.
+- **Refresh token**: opaco (256 bit), salvato solo come SHA-256, durata 12 ore (una giornata lavorativa), ruotato a
+  ogni uso con `SELECT … FOR UPDATE`. Il riuso di un token già ruotato (furto/replay) revoca l'intera famiglia,
+  cioè tutte le sessioni nate dallo stesso login.
+- **Errori indistinguibili**: utente inesistente, password errata, account bloccato o disattivato → stesso 401
+  `Invalid credentials`; per l'utente inesistente si verifica comunque un hash fittizio, così il tempo di risposta
+  non rivela se l'account esiste. Conseguenza: un utente bloccato non sa di esserlo (riceve lo stesso errore).
+- **Blocco**: 5 fallimenti consecutivi → 15 minuti; incremento atomico in DB (vale anche tra repliche, verificato
+  da un test con due istanze). Al blocco il contatore riparte da zero.
+- **Rate limiting del login**: finestra scorrevole di 60 s su `login_attempts`, 10 tentativi per IP e 10 per
+  username, risposta 429 con `Retry-After`. Il limite per username permette a un attaccante di bloccare
+  temporaneamente il login di un utente: è il compromesso accettato per fermare il brute force distribuito.
+- **Argon2id**: parametri RFC 9106 (t=3, 64 MiB, p=4), eseguito in un thread separato per non bloccare l'event
+  loop; rehash automatico al login se i parametri cambiano. I test usano parametri ridotti.
+- **Password temporanea**: `must_change_password` limita l'account a `/auth/me`, `/auth/change-password` e
+  `/auth/logout` (403 altrove). Il cambio password chiude tutte le altre sessioni e restituisce una nuova coppia
+  di token. Una password errata nel cambio conta come login fallito (un token rubato non permette di indovinare la
+  password).
+- **Politica password**: 12–128 caratteri, non contiene lo username, almeno 5 caratteri distinti.
+- **Audit**: login (riuscito, negato con motivo, rate limited), refresh, logout e cambio password vanno in
+  `audit_events`, senza password né token. Se `log_db` non è raggiungibile la richiesta non fallisce: l'evento
+  completo finisce nel log applicativo con il messaggio `audit write failed` (scelta a favore della
+  disponibilità richiesta dallo SLA).
+- **Errori 422**: il gestore di FastAPI rimanda indietro i valori ricevuti (`input`); è stato sostituito da uno che
+  restituisce solo posizione e messaggio, così password e feature cliniche non tornano mai nella risposta.
+- **Log di accesso**: con i router annidati questa versione di FastAPI espone in `route.path` solo l'ultima parte
+  del percorso; il middleware ricostruisce il template completo (`/api/v1/auth/login`). Trovato con il primo test
+  di autenticazione.
+
+## D16. Modulo ML (milestone d) *(AI)*
+- **Caricamento**: una sola volta per processo, all'avvio (lifespan), prima di accettare richieste. L'artefatto
+  viene letto come byte, se ne calcola lo SHA-256 e solo se coincide con `MODEL_SHA256` viene interpretato. Il
+  servizio non parte se il file manca, l'hash è diverso, il JSON non è valido, la struttura è incoerente (forme di
+  scaler, support vector e `dual_coef`, valori non finiti, kernel non supportato) o `model_version` è diverso da
+  `MODEL_VERSION`.
+- **Inferenza**: stesse operazioni di `decision_from_json` / `proba_from_json` di `model_training`, nello stesso
+  ordine (per la parità a 1e-9), con le parti costanti precalcolate: array dello scaler, support vector e loro
+  norme al quadrato, `dual_coef`. Classe P se la decision function è > 0 (come `svm_model.predict`); confidenza =
+  probabilità di Platt della classe predetta. Tempo misurato: circa 0,01 ms per record, molto sotto i 10 ms.
+- **Input**: il modello riceve sempre il vettore completo delle 450 feature nell'ordine canonico e seleziona le
+  proprie 90 colonne tramite indici calcolati all'avvio (`input_columns` del `model.json`). Un modello futuro con
+  task diverse funziona senza cambiare il codice.
+- **Store dei modelli**: `backend/models/<versione>/model.json`, escluso dal versionamento (gli artefatti sono
+  copiati da `register_model.py` o prodotti dal job di retraining). `register_model.py` valida l'artefatto con lo
+  stesso loader del servizio, non sovrascrive mai un file esistente diverso, lo registra in `model_versions` e con
+  `--activate` scrive `MODEL_VERSION` e `MODEL_SHA256` in `.env`. La v1 è registrata con stato `approved`.
+- **Schema delle feature**: `app/ml/feature_schema.json`, generato da `scripts/build_feature_schema.py`, contiene
+  ordine delle colonne, min/max osservati, limiti accettati e SHA-256 del CSV di origine. Nel dataset tutte le 450
+  colonne sono non negative, quindi il limite inferiore è sempre 0. Un test verifica che il file corrisponda al
+  dataset.
+- **Validazione**: rifiutati colonne mancanti o in più, valori non numerici (anche stringhe numeriche e booleani,
+  che Python considera interi), `NaN`/`Infinity` (il parser JSON di Python li accetta come letterali), valori fuori
+  range. Tutti i problemi sono riportati insieme, con i nomi delle colonne ma mai i valori.
+- **Test**: usano una copia temporanea di `model_training/results/model.json`, mai lo store reale.
+
+## D17. Area medico (milestone e) *(AI)*
+- **Ownership (BOLA)**: ogni query sui dati clinici è filtrata per `owner_doctor_id` = medico autenticato, anche
+  quelle sulle valutazioni (join con il paziente). Un oggetto di un altro medico produce la stessa risposta di uno
+  inesistente (404 con lo stesso corpo, verificato da un test su tutti gli endpoint). Gli endpoint clinici sono
+  `require_role("doctor")`: l'amministratore riceve 403 e non vede mai dati individuali.
+- **Pseudonimo**: l'UUID del paziente. Nome e data di nascita sono facoltativi e cifrati con AES-256-GCM; il
+  formato salvato contiene l'id della chiave (rotazione) e usa l'id del paziente come dato associato, quindi un
+  dato cifrato copiato su un altro paziente non si decifra. Le chiavi stanno solo nelle variabili d'ambiente.
+- **Valutazione**: validazione delle 450 feature nello schema di input (422 prima di toccare il DB, quindi nulla
+  viene salvato); predizione sincrona nella stessa transazione dell'inserimento, con lock sulla riga del
+  paziente (una migrazione approvata nello stesso istante non può separare valutazione e proprietario). Con la
+  predizione si salvano `inference_ms` e `latency_ms` (dall'ingresso della richiesta al salvataggio), usate dalle
+  metriche admin.
+- **Output**: `class`, `confidence`, `prob_P`, `decision`, `model_version`, `created_at` come da prompt; l'elenco
+  delle valutazioni non contiene le feature, il dettaglio `GET /assessments/{id}` sì (il medico vede la cartella
+  del proprio paziente).
+- **Mass assignment**: tutti gli schemi di input rifiutano campi sconosciuti; proprietario, predizione, autore e
+  date non sono mai impostabili dal client.
+- **Diagnosi confermata**: `PUT` idempotente; inviarla di nuovo la corregge (l'audit registra `corrected`). Dopo
+  la conferma vengono chiamati gli hook di monitoraggio del modello (area admin); un loro errore non annulla la
+  conferma.
+- **Migrazioni, lato medico**: `GET /doctors` elenca gli altri medici attivi (solo id e nome) per scegliere il
+  destinatario; destinatario non valido (sé stesso, admin, disattivato, inesistente) → 422; una sola richiesta
+  pendente per paziente (409); il richiedente può annullarla finché è pendente.
+- **Audit**: ogni lettura e scrittura clinica, anche negata (`not_found`), con attore, risorsa (pseudonimo) e
+  request id; nei dettagli mai nomi o valori clinici (verificato da un test).
+- **Prestazioni misurate** (test, PostgreSQL locale): `POST /assessments` mediana 5,3 ms, p95 5,8 ms (obiettivo
+  p95 < 300 ms).
+
+## D18. Area amministratore (milestone f) *(AI)*
+- **Account**: l'API gestisce solo account medico (gli admin si creano con `scripts/create_admin.py`); un id di
+  admin sugli endpoint `/admin/doctors/...` dà 404. Creazione e reset generano una password temporanea casuale
+  (~120 bit) restituita una sola volta, con cambio obbligatorio al primo login. Disattivazione e reset chiudono
+  tutte le sessioni dell'account. Nessuna cancellazione fisica.
+- **Revoca nello stesso secondo**: un test ha mostrato che un token emesso nello stesso secondo di un reset
+  restava valido (`iat` intero). Ora `iat` ha precisione al millisecondo (RFC 7519 ammette NumericDate non
+  intere) ed è confrontato con l'istante del cambio password.
+- **Migrazioni, lato admin**: elenco con solo pseudonimo e nomi dei due medici. L'approvazione è atomica: richiesta
+  bloccata `FOR UPDATE`, cambio di proprietario solo se il paziente appartiene ancora al medico richiedente
+  (altrimenti 409) e il destinatario è ancora un medico attivo (altrimenti 422).
+- **Metriche** (`GET /admin/metrics?hours=`): totali di predizioni e diagnosi confermate, predizioni per versione,
+  distribuzione delle classi predette, prestazioni del modello attivo (accuracy, sensibilità = recall di P,
+  specificità = recall di H, matrice di confusione) complessive e sulla finestra mobile, latenza p50/p95 delle
+  richieste di predizione e dell'inferenza (dai valori salvati con ogni predizione), tasso di errori 4xx/5xx delle
+  richieste `/api/*` nel periodo. Solo aggregati.
+- **Metriche delle richieste**: una riga in `log_db.request_metrics` per richiesta API, scritta dopo l'invio della
+  risposta (non aggiunge latenza al client); gli endpoint di stato sono esclusi perché interrogati di continuo.
+- **Monitoraggio**: stato calcolato sui casi confermati della versione attiva; "retraining consigliato" se gli
+  errori nella finestra raggiungono `MONITOR_MAX_ERRORS` o l'accuracy della finestra scende sotto
+  `MONITOR_MIN_ACCURACY` (con almeno `MONITOR_MIN_SAMPLES` casi). Il controllo gira dopo ogni diagnosi confermata;
+  ogni transizione (consigliato / rientrato) è scritta una sola volta in `operational_events`, serializzando le
+  repliche con un advisory lock di PostgreSQL. Default (finestra 50, 20 errori, accuracy 0,65) scelti sotto
+  l'accuracy dell'hold-out (0,73): da tarare con i dati reali.
+- **Export**: CSV con lo stesso formato di `dataset/data.csv` (ID, 450 feature, class), solo casi confermati.
+  L'ID è HMAC-SHA256 dell'id del paziente con una chiave segreta: i record dello stesso paziente restano
+  collegabili, ma l'id non è ricavabile. Nessuna data, nessun dato identificativo, nessun id di medico o valutazione.
+- **Nessun dato clinico individuale all'admin**: verificato da un test che chiama tutti gli endpoint GET
+  raggiungibili dall'admin e cerca pseudonimo, id della valutazione, nome, valori delle feature e decision
+  function, più il 403 su tutti gli endpoint clinici. Eccezioni previste dal prompt: lo pseudonimo nelle richieste
+  di migrazione e le feature pseudonimizzate dell'export.
+- **Eventi operativi**: all'avvio `operational_events.startup` e `resource_status` = up (down allo spegnimento).
+
+## D19. Retraining e versioni (milestone g) *(AI)*
+- **Processo separato**: `POST /admin/models/retrain` inserisce un job `queued` e risponde 202; con
+  `RETRAIN_LAUNCHER=subprocess` avvia `python -m app.jobs.retrain --job-id …` come processo staccato (log in
+  `backend/models/jobs/<id>.log`). Il job prende la riga con un `UPDATE … WHERE status = 'queued'` atomico: un job
+  già eseguito non può ripartire. Un indice unico impedisce due job attivi (409).
+- **Due ambienti Python**: l'API usa `requirements.txt` (niente scikit-learn, pandas, matplotlib: verificato che non
+  siano installati nel suo venv); il job usa `requirements-retrain.txt` in `backend/.venv-retrain`, con le stesse
+  versioni usate per addestrare v1 (scikit-learn 1.9.1, pandas 3.1.2). `matplotlib` e `seaborn` servono solo
+  perché `model_training/evaluation.py` li importa; il job non produce grafici.
+- **Riuso della pipeline**: il job importa `data`, `task_selection`, `svm_model`, `evaluation` di `model_training`
+  e ne chiama le funzioni nello stesso ordine di `train_svm.py` dalla sezione 5 in poi (niente bilanciamento né
+  split, D5). La nested CV non viene rieseguita: serve solo come stima, non al modello prodotto.
+- **Output**: tutto in `backend/models/<versione>/` (D4): `model.json`, `dev_set.csv` effettivamente usato (i casi
+  confermati hanno ID `confirmed-N`, nessun identificativo), risultati della grid search, `retrain_report.json`.
+  I test confrontano gli hash di tutti i file di `model_training/results/` prima e dopo ogni retraining.
+- **Validazione**: candidato e modello attivo sono valutati sull'hold-out fisso con l'inferenza NumPy del servizio
+  (lo stesso codice che servirebbe il modello), dopo aver caricato il candidato con il loader del servizio
+  (hash, struttura, colonne). Rifiutato se ha accuracy minore, o accuracy uguale e ROC-AUC minore. Prima della
+  valutazione si verifica anche che il JSON esportato riproduca la decision function di scikit-learn (come
+  `train_svm.py`).
+- **Versioni**: numerate `vN` dopo la più alta tra registro, cartelle esistenti e versione attiva (una cartella di
+  un job fallito non viene mai riusata). I candidati rifiutati restano registrati e su disco come traccia, ma non
+  si possono approvare. L'approvazione ricontrolla lo SHA-256 del file su disco.
+- **Attivazione e rollback**: invariati rispetto a D3, cambio di `MODEL_VERSION` + `MODEL_SHA256` e riavvio. Il
+  registro non decide quale versione è attiva: `GET /admin/models` mostra con `active` quella servita
+  dall'istanza.
+- **Demo**: confermato quanto previsto in D6. Sul DB di sviluppo il job ha prodotto v2 in circa 9 s con l'unico caso
+  confermato escluso (record dell'hold-out): stesse task, accuracy 0,7308 e ROC-AUC 0,8084 identiche a v1, quindi
+  `candidate`. Il test del candidato peggiore usa i record del development set con l'etichetta invertita.
+
+## D20. Simulatore, hardening e documentazione (milestone h)
+- **Simulatore** (`scripts/simulate_patients.py`): accetta solo `holdout_set.csv` (rifiuta qualsiasi altro file, in
+  particolare il development set); le password si leggono da variabili d'ambiente o dal terminale, mai dalla riga
+  di comando; si ferma se l'account ha una password temporanea o il ruolo sbagliato. Con `--admin` confronta le
+  metriche prima e dopo ed esce con errore se non sono aumentate: è lo smoke test end-to-end della Definition of
+  Done. La logica è una funzione testata anche contro l'applicazione in-process.
+- **Avvisi di configurazione**: con `APP_ENV=production` l'avvio registra un avviso per `/docs` attivo, HSTS spento,
+  `LOG_LEVEL=DEBUG` e `RETRAIN_LAUNCHER=subprocess` (in produzione il job va lanciato da un runner separato, in WP3
+  un Job Kubernetes). Sono avvisi e non blocchi: in locale e nei test queste impostazioni sono legittime.
+- **Script di manutenzione**: `export_openapi.py` (specifica in `docs/openapi.json`), `reencrypt_pii.py` (secondo
+  passo della rotazione della chiave PII), `cleanup_tokens.py`.
+- **File di WP2 preesistenti**: come da D7, `Dockerfile` e `.github/workflows/container-scan.yml` alla radice non
+  sono stati toccati e non ne sono stati aggiunti altri.
+
+## D12. Server in locale
+- Gunicorn non funziona su Windows: in locale si usa `uvicorn --workers N`. Il codice non dipende dal server, quindi
+  in WP2 si potrà usare Gunicorn con worker Uvicorn.

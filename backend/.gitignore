@@ -1,0 +1,12 @@
+.venv/
+.venv-retrain/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+# model store: artifacts are copied / produced by scripts/register_model.py and the retraining job
+models/
+# the root .gitignore excludes .env.*: the example file (no real values) must be versioned
+!.env.example

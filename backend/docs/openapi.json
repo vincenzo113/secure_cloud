@@ -1,0 +1,2950 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Alzheimer classification service (DARWIN)",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/healthz": {
+   "get": {
+    "tags": [
+     "ops"
+    ],
+    "summary": "Healthz",
+    "description": "The process is alive and answers: no dependency is checked here.",
+    "operationId": "healthz_healthz_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HealthOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/readyz": {
+   "get": {
+    "tags": [
+     "ops"
+    ],
+    "summary": "Readyz",
+    "description": "Ready to serve traffic: every registered check (model loaded, databases reachable) passes.",
+    "operationId": "readyz_readyz_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReadinessOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Service Unavailable",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReadinessOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/version": {
+   "get": {
+    "tags": [
+     "ops"
+    ],
+    "summary": "Version",
+    "operationId": "version_version_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/login": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Login",
+    "description": "Same 401 for unknown user, wrong password, locked or deactivated account.",
+    "operationId": "login_api_v1_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Invalid credentials or token"
+     },
+     "429": {
+      "description": "Too many attempts"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/refresh": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Refresh",
+    "description": "Rotates the refresh token: the presented one stops working.",
+    "operationId": "refresh_api_v1_auth_refresh_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RefreshIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Invalid credentials or token"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/logout": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Logout",
+    "description": "Revokes the access token and, if given, the refresh token (with its whole rotation family).",
+    "operationId": "logout_api_v1_auth_logout_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/LogoutIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "401": {
+      "description": "Invalid credentials or token"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/auth/me": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Me",
+    "operationId": "me_api_v1_auth_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Invalid credentials or token"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/auth/change-password": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Change Password",
+    "description": "Every other session of the account is closed; a new token pair is returned.",
+    "operationId": "change_password_api_v1_auth_change_password_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChangePasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Invalid credentials or token"
+     },
+     "403": {
+      "description": "Current password is incorrect"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/patients": {
+   "post": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "Create Patient",
+    "description": "Creates a patient owned by the calling doctor. The id is the pseudonym; identity data is optional.",
+    "operationId": "create_patient_api_v1_patients_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PatientIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PatientOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "List Patients",
+    "operationId": "list_patients_api_v1_patients_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100000,
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PatientOut"
+         },
+         "title": "Response List Patients Api V1 Patients Get"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/patients/{patient_id}": {
+   "get": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "Get Patient",
+    "operationId": "get_patient_api_v1_patients__patient_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "patient_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Patient Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PatientOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     },
+     "404": {
+      "description": "Not found (or belonging to another doctor)"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/patients/{patient_id}/assessments": {
+   "post": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "Create Assessment",
+    "description": "Stores the test results (all 450 DARWIN features) and returns the prediction synchronously.",
+    "operationId": "create_assessment_api_v1_patients__patient_id__assessments_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "patient_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Patient Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssessmentIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssessmentOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     },
+     "404": {
+      "description": "Not found (or belonging to another doctor)"
+     },
+     "422": {
+      "description": "Invalid record: nothing is stored"
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "List Assessments",
+    "operationId": "list_assessments_api_v1_patients__patient_id__assessments_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "patient_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Patient Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100000,
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AssessmentOut"
+         },
+         "title": "Response List Assessments Api V1 Patients  Patient Id  Assessments Get"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     },
+     "404": {
+      "description": "Not found (or belonging to another doctor)"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessments/{assessment_id}": {
+   "get": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "Get Assessment",
+    "description": "The assessment with its features and prediction.",
+    "operationId": "get_assessment_api_v1_assessments__assessment_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "assessment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Assessment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssessmentDetailOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     },
+     "404": {
+      "description": "Not found (or belonging to another doctor)"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessments/{assessment_id}/confirmed-diagnosis": {
+   "put": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "Confirm Diagnosis",
+    "description": "Label confirmed by the physical examination; sending it again corrects it.",
+    "operationId": "confirm_diagnosis_api_v1_assessments__assessment_id__confirmed_diagnosis_put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "assessment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Assessment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmedDiagnosisIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssessmentOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     },
+     "404": {
+      "description": "Not found (or belonging to another doctor)"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/doctors": {
+   "get": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "List Doctors",
+    "description": "Other active doctors (possible destinations of a migration): id and name only.",
+    "operationId": "list_doctors_api_v1_doctors_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DoctorOut"
+         },
+         "type": "array",
+         "title": "Response List Doctors Api V1 Doctors Get"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/patients/{patient_id}/migration-requests": {
+   "post": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "Request Migration",
+    "description": "Asks an administrator to move the patient to another doctor.",
+    "operationId": "request_migration_api_v1_patients__patient_id__migration_requests_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "patient_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Patient Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MigrationRequestIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MigrationOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     },
+     "404": {
+      "description": "Not found (or belonging to another doctor)"
+     },
+     "409": {
+      "description": "A request is already pending"
+     },
+     "422": {
+      "description": "Invalid destination doctor"
+     }
+    }
+   }
+  },
+  "/api/v1/migration-requests": {
+   "get": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "My Migration Requests",
+    "description": "Requests made by the calling doctor.",
+    "operationId": "my_migration_requests_api_v1_migration_requests_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MigrationOut"
+         },
+         "type": "array",
+         "title": "Response My Migration Requests Api V1 Migration Requests Get"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/migration-requests/{request_id}/cancel": {
+   "post": {
+    "tags": [
+     "doctor"
+    ],
+    "summary": "Cancel Migration",
+    "operationId": "cancel_migration_api_v1_migration_requests__request_id__cancel_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MigrationOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not a doctor"
+     },
+     "404": {
+      "description": "Not found (or belonging to another doctor)"
+     },
+     "409": {
+      "description": "Not pending"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/doctors": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "List Doctors",
+    "operationId": "list_doctors_api_v1_admin_doctors_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AccountOut"
+         },
+         "type": "array",
+         "title": "Response List Doctors Api V1 Admin Doctors Get"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Create Doctor",
+    "description": "Creates a doctor account with a temporary password (returned once).",
+    "operationId": "create_doctor_api_v1_admin_doctors_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DoctorCreateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountWithPasswordOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "409": {
+      "description": "Username already in use"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/doctors/{account_id}/deactivate": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Deactivate Doctor",
+    "description": "No physical deletion: the account is disabled and all its sessions are closed.",
+    "operationId": "deactivate_doctor_api_v1_admin_doctors__account_id__deactivate_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "account_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Account Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "404": {
+      "description": "Not Found"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/doctors/{account_id}/reactivate": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Reactivate Doctor",
+    "operationId": "reactivate_doctor_api_v1_admin_doctors__account_id__reactivate_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "account_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Account Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "404": {
+      "description": "Not Found"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/doctors/{account_id}/reset-password": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Reset Password",
+    "description": "New temporary password (returned once), change required at the next login; all sessions closed.",
+    "operationId": "reset_password_api_v1_admin_doctors__account_id__reset_password_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "account_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Account Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountWithPasswordOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "404": {
+      "description": "Not Found"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/migration-requests": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "List Migrations",
+    "description": "Patient pseudonym and the two doctors' names only.",
+    "operationId": "list_migrations_api_v1_admin_migration_requests_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "cancelled"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "pending",
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/MigrationOut"
+         },
+         "title": "Response List Migrations Api V1 Admin Migration Requests Get"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/migration-requests/{request_id}/approve": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Approve Migration",
+    "operationId": "approve_migration_api_v1_admin_migration_requests__request_id__approve_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MigrationOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "404": {
+      "description": "Not Found"
+     },
+     "409": {
+      "description": "Not pending / owner changed"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/migration-requests/{request_id}/reject": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Reject Migration",
+    "operationId": "reject_migration_api_v1_admin_migration_requests__request_id__reject_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MigrationOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "404": {
+      "description": "Not Found"
+     },
+     "409": {
+      "description": "Not pending"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/metrics": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Metrics",
+    "description": "Aggregated metrics: predictions, confirmed cases, performance of the active model (overall and rolling\nwindow), class distribution, prediction latency p50/p95 and request error rate in the period.",
+    "operationId": "metrics_api_v1_admin_metrics_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "hours",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "maximum": 2160,
+         "minimum": 1
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Hours"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MetricsOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/model/status": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Model Status",
+    "description": "Active model and monitoring state ('retraining_recommended' with the reasons).",
+    "operationId": "model_status_api_v1_admin_model_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelStatusOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/models": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "List Models",
+    "description": "Registered versions with status, SHA-256, hold-out metrics and the comparison with the parent version.",
+    "operationId": "list_models_api_v1_admin_models_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ModelVersionOut"
+         },
+         "type": "array",
+         "title": "Response List Models Api V1 Admin Models Get"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/models/{version}/approve": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Approve Model",
+    "description": "Marks a validated candidate as approved. It becomes active when the service is restarted with\nMODEL_VERSION / MODEL_SHA256 of this version (rolling update in WP3).",
+    "operationId": "approve_model_api_v1_admin_models__version__approve_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "version",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^v\\d{1,6}$",
+       "title": "Version"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelVersionOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "404": {
+      "description": "Not Found"
+     },
+     "409": {
+      "description": "Not a candidate, or artifact modified"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/models/retrain": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Retrain",
+    "description": "Queues a retraining job, run by a separate process (never inside the API).",
+    "operationId": "retrain_api_v1_admin_models_retrain_post",
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RetrainJobOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "409": {
+      "description": "A job is already queued or running"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/retrain-jobs": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "List Retrain Jobs",
+    "operationId": "list_retrain_jobs_api_v1_admin_retrain_jobs_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/RetrainJobOut"
+         },
+         "type": "array",
+         "title": "Response List Retrain Jobs Api V1 Admin Retrain Jobs Get"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/retrain-jobs/{job_id}": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Get Retrain Job",
+    "operationId": "get_retrain_job_api_v1_admin_retrain_jobs__job_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RetrainJobOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     },
+     "404": {
+      "description": "Not Found"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/training-data/export": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Export Training Data",
+    "description": "Confirmed cases, pseudonymized: the patient id is replaced by an HMAC, no identifying data or dates.",
+    "operationId": "export_training_data_api_v1_admin_training_data_export_get",
+    "responses": {
+     "200": {
+      "description": "ID (HMAC), 450 features, class",
+      "content": {
+       "text/csv": {}
+      }
+     },
+     "401": {
+      "description": "Not authenticated"
+     },
+     "403": {
+      "description": "Not an administrator"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AccountOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "username": {
+      "type": "string",
+      "title": "Username"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     },
+     "must_change_password": {
+      "type": "boolean",
+      "title": "Must Change Password"
+     },
+     "locked": {
+      "type": "boolean",
+      "title": "Locked"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "username",
+     "display_name",
+     "role",
+     "is_active",
+     "must_change_password",
+     "locked",
+     "created_at"
+    ],
+    "title": "AccountOut"
+   },
+   "AccountWithPasswordOut": {
+    "properties": {
+     "account": {
+      "$ref": "#/components/schemas/AccountOut"
+     },
+     "temporary_password": {
+      "type": "string",
+      "title": "Temporary Password",
+      "description": "Shown only once; must be changed at the first login"
+     }
+    },
+    "type": "object",
+    "required": [
+     "account",
+     "temporary_password"
+    ],
+    "title": "AccountWithPasswordOut"
+   },
+   "AssessmentDetailOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "patient_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Patient Id"
+     },
+     "class": {
+      "type": "string",
+      "enum": [
+       "H",
+       "P"
+      ],
+      "title": "Class",
+      "description": "H or P"
+     },
+     "confidence": {
+      "type": "number",
+      "title": "Confidence",
+      "description": "Probability of the predicted class"
+     },
+     "prob_P": {
+      "type": "number",
+      "title": "Prob P",
+      "description": "Probability of class P"
+     },
+     "decision": {
+      "type": "number",
+      "title": "Decision",
+      "description": "SVM decision function (> 0 means P)"
+     },
+     "model_version": {
+      "type": "string",
+      "title": "Model Version"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "confirmed_diagnosis": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConfirmedDiagnosisOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "features": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Features"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "patient_id",
+     "class",
+     "confidence",
+     "prob_P",
+     "decision",
+     "model_version",
+     "created_at",
+     "confirmed_diagnosis",
+     "features"
+    ],
+    "title": "AssessmentDetailOut"
+   },
+   "AssessmentIn": {
+    "properties": {
+     "features": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Features",
+      "description": "450 entries column -> number, e.g. {'air_time1': 5160, ...}"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "features"
+    ],
+    "title": "AssessmentIn",
+    "description": "The complete DARWIN record: the 450 feature columns with the dataset's names."
+   },
+   "AssessmentOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "patient_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Patient Id"
+     },
+     "class": {
+      "type": "string",
+      "enum": [
+       "H",
+       "P"
+      ],
+      "title": "Class",
+      "description": "H or P"
+     },
+     "confidence": {
+      "type": "number",
+      "title": "Confidence",
+      "description": "Probability of the predicted class"
+     },
+     "prob_P": {
+      "type": "number",
+      "title": "Prob P",
+      "description": "Probability of class P"
+     },
+     "decision": {
+      "type": "number",
+      "title": "Decision",
+      "description": "SVM decision function (> 0 means P)"
+     },
+     "model_version": {
+      "type": "string",
+      "title": "Model Version"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "confirmed_diagnosis": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConfirmedDiagnosisOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "patient_id",
+     "class",
+     "confidence",
+     "prob_P",
+     "decision",
+     "model_version",
+     "created_at",
+     "confirmed_diagnosis"
+    ],
+    "title": "AssessmentOut"
+   },
+   "ChangePasswordIn": {
+    "properties": {
+     "current_password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Current Password"
+     },
+     "new_password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "New Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "current_password",
+     "new_password"
+    ],
+    "title": "ChangePasswordIn"
+   },
+   "ConfirmedDiagnosisIn": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "enum": [
+       "H",
+       "P"
+      ],
+      "title": "Label",
+      "description": "H = healthy, P = Alzheimer patient (after the physical examination)"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "label"
+    ],
+    "title": "ConfirmedDiagnosisIn"
+   },
+   "ConfirmedDiagnosisOut": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "enum": [
+       "H",
+       "P"
+      ],
+      "title": "Label"
+     },
+     "confirmed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Confirmed At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "label",
+     "confirmed_at"
+    ],
+    "title": "ConfirmedDiagnosisOut"
+   },
+   "DoctorCreateIn": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 3,
+      "title": "Username"
+     },
+     "display_name": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Display Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "username",
+     "display_name"
+    ],
+    "title": "DoctorCreateIn"
+   },
+   "DoctorOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "display_name"
+    ],
+    "title": "DoctorOut"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HealthOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "HealthOut"
+   },
+   "IdentityIn": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "birth_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Birth Date"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "IdentityIn",
+    "description": "Optional identifying data, kept to a minimum and stored encrypted."
+   },
+   "IdentityOut": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "birth_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Birth Date"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "birth_date"
+    ],
+    "title": "IdentityOut"
+   },
+   "LoginIn": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Username"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "username",
+     "password"
+    ],
+    "title": "LoginIn"
+   },
+   "LogoutIn": {
+    "properties": {
+     "refresh_token": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 128
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Refresh Token"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "LogoutIn"
+   },
+   "MeOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "username": {
+      "type": "string",
+      "title": "Username"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "must_change_password": {
+      "type": "boolean",
+      "title": "Must Change Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "username",
+     "display_name",
+     "role",
+     "must_change_password"
+    ],
+    "title": "MeOut"
+   },
+   "MetricsOut": {
+    "properties": {
+     "period_hours": {
+      "type": "integer",
+      "title": "Period Hours"
+     },
+     "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Generated At"
+     },
+     "predictions_total": {
+      "type": "integer",
+      "title": "Predictions Total"
+     },
+     "confirmed_total": {
+      "type": "integer",
+      "title": "Confirmed Total"
+     },
+     "predictions_by_version": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Predictions By Version"
+     },
+     "predicted_class_distribution": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Predicted Class Distribution"
+     },
+     "active_model": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Active Model"
+     },
+     "latency_ms": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Latency Ms"
+     },
+     "requests": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Requests"
+     }
+    },
+    "type": "object",
+    "required": [
+     "period_hours",
+     "generated_at",
+     "predictions_total",
+     "confirmed_total",
+     "predictions_by_version",
+     "predicted_class_distribution",
+     "active_model",
+     "latency_ms",
+     "requests"
+    ],
+    "title": "MetricsOut"
+   },
+   "MigrationOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "patient_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Patient Id"
+     },
+     "from_doctor": {
+      "$ref": "#/components/schemas/DoctorOut"
+     },
+     "to_doctor": {
+      "$ref": "#/components/schemas/DoctorOut"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "approved",
+       "rejected",
+       "cancelled"
+      ],
+      "title": "Status"
+     },
+     "requested_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Requested At"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "patient_id",
+     "from_doctor",
+     "to_doctor",
+     "status",
+     "requested_at",
+     "decided_at"
+    ],
+    "title": "MigrationOut"
+   },
+   "MigrationRequestIn": {
+    "properties": {
+     "to_doctor_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "To Doctor Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "to_doctor_id"
+    ],
+    "title": "MigrationRequestIn"
+   },
+   "ModelStatusOut": {
+    "properties": {
+     "model_version": {
+      "type": "string",
+      "title": "Model Version"
+     },
+     "sha256": {
+      "type": "string",
+      "title": "Sha256"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "ok",
+       "retraining_recommended"
+      ],
+      "title": "State"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Reasons"
+     },
+     "overall": {
+      "$ref": "#/components/schemas/PerformanceOut"
+     },
+     "window": {
+      "$ref": "#/components/schemas/PerformanceOut"
+     },
+     "thresholds": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Thresholds"
+     },
+     "registry_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Registry Status"
+     },
+     "last_transition_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Transition At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "model_version",
+     "sha256",
+     "state",
+     "reasons",
+     "overall",
+     "window",
+     "thresholds",
+     "registry_status",
+     "last_transition_at"
+    ],
+    "title": "ModelStatusOut"
+   },
+   "ModelVersionOut": {
+    "properties": {
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "candidate",
+       "rejected",
+       "approved"
+      ],
+      "title": "Status"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "description": "Version served by this instance (MODEL_VERSION)"
+     },
+     "sha256": {
+      "type": "string",
+      "title": "Sha256"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "approved_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approved At"
+     },
+     "parent_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Version"
+     },
+     "retrain_job_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retrain Job Id"
+     },
+     "metrics": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Metrics"
+     },
+     "comparison": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comparison"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "status",
+     "active",
+     "sha256",
+     "created_at",
+     "approved_at",
+     "parent_version",
+     "retrain_job_id",
+     "metrics",
+     "comparison"
+    ],
+    "title": "ModelVersionOut"
+   },
+   "PatientIn": {
+    "properties": {
+     "identity": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/IdentityIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PatientIn"
+   },
+   "PatientOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id",
+      "description": "Pseudonym of the patient"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "assessments": {
+      "type": "integer",
+      "title": "Assessments"
+     },
+     "identity": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/IdentityOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at",
+     "updated_at",
+     "assessments",
+     "identity"
+    ],
+    "title": "PatientOut"
+   },
+   "PerformanceOut": {
+    "properties": {
+     "n": {
+      "type": "integer",
+      "title": "N"
+     },
+     "tp": {
+      "type": "integer",
+      "title": "Tp"
+     },
+     "tn": {
+      "type": "integer",
+      "title": "Tn"
+     },
+     "fp": {
+      "type": "integer",
+      "title": "Fp"
+     },
+     "fn": {
+      "type": "integer",
+      "title": "Fn"
+     },
+     "accuracy": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Accuracy"
+     },
+     "sensitivity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sensitivity"
+     },
+     "specificity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Specificity"
+     },
+     "errors": {
+      "type": "integer",
+      "title": "Errors"
+     }
+    },
+    "type": "object",
+    "required": [
+     "n",
+     "tp",
+     "tn",
+     "fp",
+     "fn",
+     "accuracy",
+     "sensitivity",
+     "specificity",
+     "errors"
+    ],
+    "title": "PerformanceOut"
+   },
+   "ReadinessOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "checks": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Checks"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "checks"
+    ],
+    "title": "ReadinessOut"
+   },
+   "RefreshIn": {
+    "properties": {
+     "refresh_token": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Refresh Token"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "refresh_token"
+    ],
+    "title": "RefreshIn"
+   },
+   "RetrainJobOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "queued",
+       "running",
+       "succeeded",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "requested_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Requested At"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "result_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result Version"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "requested_at",
+     "started_at",
+     "finished_at",
+     "result_version",
+     "error"
+    ],
+    "title": "RetrainJobOut"
+   },
+   "TokenOut": {
+    "properties": {
+     "access_token": {
+      "type": "string",
+      "title": "Access Token"
+     },
+     "token_type": {
+      "type": "string",
+      "title": "Token Type",
+      "default": "bearer"
+     },
+     "expires_in": {
+      "type": "integer",
+      "title": "Expires In"
+     },
+     "refresh_token": {
+      "type": "string",
+      "title": "Refresh Token"
+     },
+     "refresh_expires_in": {
+      "type": "integer",
+      "title": "Refresh Expires In"
+     },
+     "must_change_password": {
+      "type": "boolean",
+      "title": "Must Change Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "access_token",
+     "expires_in",
+     "refresh_token",
+     "refresh_expires_in",
+     "must_change_password"
+    ],
+    "title": "TokenOut"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VersionOut": {
+    "properties": {
+     "app_version": {
+      "type": "string",
+      "title": "App Version"
+     },
+     "api_version": {
+      "type": "string",
+      "title": "Api Version"
+     },
+     "model_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "app_version",
+     "api_version",
+     "model_version"
+    ],
+    "title": "VersionOut"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "type": "http",
+    "description": "Access token from POST /api/v1/auth/login",
+    "scheme": "bearer"
+   }
+  }
+ }
+}

@@ -1,0 +1,39 @@
+# Registro delle scelte fatte con il supporto dell'AI (backend)
+
+Il report chiede di documentare, per ogni WP, gli argomenti trattati con gli strumenti di AI, il tipo di supporto
+ricevuto e le decisioni prese. Questo registro riguarda il backend (WP1, parte applicativa), sviluppato con un
+assistente di programmazione AI (Claude Code) a partire dal prompt `prompts/backend_agent_prompt.md`, per
+milestone con verifica a ogni passo. I dettagli di ogni decisione sono in [`DECISIONS.md`](DECISIONS.md) (le voci
+marcate *(AI)*).
+
+**Tipo di supporto**: proposta del piano e dello schema dei dati (confermati dal team, con correzioni), scrittura
+del codice e dei test, confronto di alternative, revisione dei risultati dei test, stesura della documentazione.
+Le correzioni chieste dal team sono riportate in `PLAN.md` §5.
+
+| Milestone | Argomento | Alternative considerate | Decisione |
+|---|---|---|---|
+| Piano | Flusso di migrazione del paziente | trasferimento diretto; accettazione del destinatario; approvazione admin | approvazione dell'admin, che vede solo pseudonimo e nomi (D1) |
+| Piano | Hash della versione attiva | hash dentro `model.json` (richiede di modificare `model_training`); hash da configurazione | `MODEL_SHA256` da configurazione (D3) |
+| Piano (correzione del team) | Output del retraining | copiare la pipeline; modificare `model_training`; reindirizzare in memoria `config` | reindirizzamento in memoria di tutti i percorsi di output verso `backend/models/<versione>/`, con test sugli hash (D4) |
+| Piano (correzione del team) | Dataset del retraining | rifare bilanciamento e split; usare `dev_set` + casi confermati | `dev_set` + confermati esclusi quelli dell'hold-out, hold-out fisso (D5, D6) |
+| a | Limite del body | middleware scritto a mano; middleware di Starlette | Starlette: FastAPI lo riconosce e restituisce 413 (il primo dava 400) (D13) |
+| a | Log di accesso | log di Uvicorn; log applicativo | log JSON applicativo con il template della route; un test ha trovato URL completi nei log di `httpx` (D13) |
+| b | Privilegi sulle tabelle | nello script di setup; nelle migrazioni | nelle migrazioni, versionati con lo schema; trigger append-only anche per l'owner (D14) |
+| b | Riconoscimento dei rifiuti nei test | testo dell'errore; codice SQLSTATE | SQLSTATE: i messaggi del server locale sono in italiano (D14) |
+| c | Revoca dei token | solo scadenza breve; controllo in DB a ogni richiesta | controllo in DB (account attivo, `jti`, cambio password): revoca immediata su tutte le repliche (D15) |
+| c | Errori di login | messaggi specifici; messaggio unico | messaggio unico e tempo uniforme (hash fittizio), a costo di non dire all'utente che è bloccato (D15) |
+| c | Risposte 422 | formato predefinito di FastAPI; formato ridotto | formato ridotto: il predefinito rimandava indietro password e valori clinici (D15) |
+| c | Template della route con router annidati | `route.path`; ricostruzione dal percorso | ricostruzione: in questa versione di FastAPI `route.path` contiene solo l'ultima parte (D15) |
+| d | Inferenza | rileggere il JSON a ogni richiesta (come `predict()`); array precalcolati | array precalcolati all'avvio, stesse operazioni di `model_training` per la parità a 1e-9 (D16) |
+| d | Range plausibili | nessun controllo; min/max stretti del campione; margini larghi | margini di 10 volte l'intervallo osservato, limite inferiore 0 (D11, D16) |
+| e | Cifratura dei dati identificativi | cifratura del DB; cifratura applicativa | AES-256-GCM applicativa con id della chiave e id del paziente come dato associato (D17) |
+| e | Valutazione e migrazione concorrenti | nessun lock; lock sulla riga del paziente | lock sulla riga del paziente nella transazione della predizione (D17) |
+| f | Errori di scrittura dell'audit | far fallire la richiesta; proseguire e registrare nel log applicativo | proseguire (SLA di disponibilità), evento completo nel log applicativo (D15, D18) |
+| f | Revoca nello stesso secondo | `iat` intero; `iat` al millisecondo | millisecondo: un test ha mostrato token sopravvissuti a un reset nello stesso secondo (D18) |
+| f | Transizioni del monitoraggio con più repliche | scritture libere; advisory lock | advisory lock di PostgreSQL: ogni transizione registrata una sola volta (D18) |
+| g | Ambiente del job | stesso venv dell'API; venv dedicato | `.venv-retrain` con `requirements-retrain.txt`: l'API resta senza scikit-learn (D19) |
+| g | Criterio di confronto | metriche salvate nei `model.json`; valutazione con l'inferenza del servizio | valutazione di candidato e attivo con lo stesso codice NumPy del servizio sull'hold-out fisso (D19) |
+| h | Avvisi di configurazione | nessuno; blocco dell'avvio; avvisi | avvisi all'avvio in produzione (docs attivi, HSTS spento, DEBUG, job sull'host dell'API) |
+
+**Cosa ha verificato il team**: il piano e lo schema dei database prima dell'implementazione, le correzioni su
+retraining e privilegi (PLAN.md §5) e il risultato di ogni milestone (test eseguiti, cosa funziona, ipotesi).
