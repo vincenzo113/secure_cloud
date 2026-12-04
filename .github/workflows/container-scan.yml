@@ -14,30 +14,43 @@ jobs:
     strategy:
       fail-fast: false        # una immagine vulnerabile non nasconde il risultato delle altre
       matrix:
-        include:
-          - image: api
-            dockerfile: backend/Dockerfile
-          - image: retrain
-            dockerfile: backend/Dockerfile.retrain
-          - image: frontend
-            dockerfile: frontend/Dockerfile
+        image: [api, retrain, frontend]
+        platform: [linux/amd64, linux/arm64]    # i pacchetti del sistema operativo cambiano per architettura
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build image (context = repository root)
-        run: docker build --pull -f ${{ matrix.dockerfile }} -t secure-cloud/${{ matrix.image }}:ci .
+      - uses: docker/setup-qemu-action@v3      # emulazione arm64 sul runner amd64
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Nome dell'artifact
+        id: name
+        run: echo "slug=${{ matrix.image }}-$(echo '${{ matrix.platform }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
+
+      - name: Dockerfile dell'immagine
+        id: df
+        run: |
+          case "${{ matrix.image }}" in
+            api) echo "file=backend/Dockerfile" >> "$GITHUB_OUTPUT" ;;
+            retrain) echo "file=backend/Dockerfile.retrain" >> "$GITHUB_OUTPUT" ;;
+            frontend) echo "file=frontend/Dockerfile" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Build (una piattaforma, caricata nel daemon per la scansione)
+        run: >
+          docker buildx build --pull --platform ${{ matrix.platform }}
+          -f ${{ steps.df.outputs.file }} -t secure-cloud/${{ matrix.image }}:ci --load .
 
       - name: Install grype
         run: curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
 
-      - name: Report (all severities, saved as artifact)
-        run: grype docker:secure-cloud/${{ matrix.image }}:ci -o table --file grype-${{ matrix.image }}.txt
+      - name: Report (tutte le gravità, salvato come artifact)
+        run: grype docker:secure-cloud/${{ matrix.image }}:ci -o table --file grype-${{ steps.name.outputs.slug }}.txt
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: grype-${{ matrix.image }}
-          path: grype-${{ matrix.image }}.txt
+          name: grype-${{ steps.name.outputs.slug }}
+          path: grype-${{ steps.name.outputs.slug }}.txt
 
-      - name: Gate (fail on fixable high+)
+      - name: Gate (fallisce per CVE high+ con patch disponibile)
         run: grype docker:secure-cloud/${{ matrix.image }}:ci --only-fixed --fail-on high

@@ -44,6 +44,7 @@ Le correzioni chieste dal team sono riportate in `PLAN.md` §5.
 | Model store | modello dentro l'immagine; volume condiviso | volume `models`, in sola lettura per l'API; l'integrità resta affidata a `MODEL_SHA256` (D22) |
 | Server del frontend | `python dev_server.py`; NGINX unprivileged | NGINX: server di produzione, immagine piccola, stessa tecnologia dell'Ingress di WP3 (D24) |
 | Scansione in CI | Docker Scout (richiede login Docker Hub); grype | grype in CI, Docker Scout in locale per la relazione (D25) |
+| Supporto ARM64 | builder `docker-container` dedicato; cross-compilazione; builder predefinito con image store containerd | `docker buildx bake` per amd64 + arm64 con emulazione QEMU, Dockerfile invariati (D26) |
 
 **Cosa ha verificato il team**: il piano e lo schema dei database prima dell'implementazione, le correzioni su
 retraining e privilegi (PLAN.md §5) e il risultato di ogni milestone (test eseguiti, cosa funziona, ipotesi).

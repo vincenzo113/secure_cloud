@@ -231,10 +231,27 @@ generata a caso, e un `backend.env` vuoto che gli script riempiono. Va creato **
 New-Item -ItemType Directory -Force secrets | Out-Null; $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [BitConverter]::ToString($b).Replace('-','').ToLower() | Set-Content -NoNewline -Encoding ascii secrets\pg_superuser.txt; New-Item -ItemType File secrets\backend.env | Out-Null
 ```
 
-Build delle tre immagini:
+Build delle tre immagini per **linux/amd64 e linux/arm64** con `docker buildx bake` (definizione in
+[`docker-bake.hcl`](../../docker-bake.hcl), stessi tag di `compose.yaml`). Richiede l'image store containerd di
+Docker Desktop (*Settings → General → Use containerd for pulling and storing images*, attivo di default nelle
+installazioni recenti): è quello che permette di caricare in locale un'immagine con più architetture. Su un PC
+amd64 la parte arm64 è costruita con l'emulazione QEMU di Docker Desktop (qualche minuto in più).
 
 ```powershell
-docker compose --profile jobs --profile tools build
+docker buildx bake --load
+```
+
+Verifica delle architetture contenute in un'immagine:
+
+```powershell
+docker buildx imagetools inspect secure-cloud/api:0.1.0
+```
+
+Solo l'architettura dell'host (più veloce durante lo sviluppo): `docker compose --profile jobs --profile tools build`.
+Pubblicazione su un registry del manifest multi-architettura (Kubernetes su nodi arm64 o amd64 scarica la sua):
+
+```powershell
+$env:REGISTRY = "docker.io/<utente>/"; docker buildx bake --push
 ```
 
 Database e bootstrap. `setup_db.py` chiede la password del superuser: è il contenuto di
@@ -321,11 +338,12 @@ raccomandazioni sull'immagine base e confronto tra tag in `reports\scout\<etiche
 Dopo le correzioni (immagine base o `requirements*.txt` aggiornati), nuova build con un altro tag e confronto:
 
 ```powershell
-$env:TAG = "0.1.1"; docker compose --profile jobs --profile tools build; .\scripts\scout-scan.ps1 -Label after -Tag 0.1.1 -CompareTo 0.1.0
+$env:TAG = "0.1.1"; docker buildx bake --load; .\scripts\scout-scan.ps1 -Label after -Tag 0.1.1 -CompareTo 0.1.0
 ```
 
-In CI `.github/workflows/container-scan.yml` costruisce le tre immagini e le scansiona con grype: il job fallisce
-per CVE high/critical con una patch disponibile.
+Scout analizza l'architettura dell'host; per l'altra: `docker scout cves local://secure-cloud/api:0.1.0 --platform linux/arm64`.
+In CI `.github/workflows/container-scan.yml` costruisce le tre immagini per amd64 e arm64 (6 job) e le scansiona
+con grype: il job fallisce per CVE high/critical con una patch disponibile.
 
 ### Arresto e pulizia
 

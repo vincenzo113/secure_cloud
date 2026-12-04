@@ -316,6 +316,18 @@ come richiesto dal report per ogni WP.
 - Nessuna immagine contiene `backend/.env`, `secrets/`, test, virtualenv, `dataset/` o il model store: i segreti
   arrivano a runtime (D23).
 
+## D26. Immagini multi-architettura (amd64 + arm64) *(AI)*
+- **Decisione**: le tre immagini si costruiscono per `linux/amd64` e `linux/arm64` con `docker buildx bake`
+  (`docker-bake.hcl`), producendo un manifest unico per tag: Docker e Kubernetes scaricano l'architettura del nodo.
+  I Dockerfile non cambiano: le immagini base (`python:3.12-slim-trixie`, `nginx-unprivileged`, `postgres:17-alpine`)
+  sono già multi-architettura e tutte le dipendenze Python hanno wheel `manylinux aarch64`, quindi con
+  `--only-binary=:all:` non si compila nulla neanche in emulazione.
+- **Alternative**: un builder `docker-container` dedicato (serviva con il vecchio image store: le immagini
+  multi-architettura si potevano solo pubblicare, non caricare); cross-compilazione con `--platform=$BUILDPLATFORM`
+  (inutile: non c'è uno stadio di compilazione, il virtualenv deve essere dell'architettura di destinazione).
+  Scelto il builder predefinito di Docker Desktop con image store containerd ed emulazione QEMU.
+- **Attestazioni**: bake allega SBOM e provenance a ogni immagine (`attest`), che Docker Scout usa direttamente.
+
 ## D22. Job di retraining e model store nei container *(AI)*
 - **Launcher**: nei container `RETRAIN_LAUNCHER=none` (impostato nell'immagine e nel compose). L'immagine `api` non
   ha scikit-learn, quindi non può lanciare il job come sottoprocesso; `POST /admin/models/retrain` mette il job in
@@ -364,6 +376,8 @@ come richiesto dal report per ogni WP.
   report finiscono in `reports/scout/<etichetta>/` per il confronto prima/dopo.
 - **CI**: `container-scan.yml` costruisce le tre immagini (matrice) e usa grype, che non richiede credenziali Docker
   Hub: report completo come artifact, pipeline che fallisce per CVE high/critical con una patch disponibile.
+- **Multi-architettura**: le CVE dei pacchetti del sistema operativo possono differire tra amd64 e arm64, quindi la
+  CI scansiona entrambe le piattaforme di ogni immagine.
 - **Triage**: pacchetto del sistema operativo → immagine base aggiornata o più piccola; pacchetto Python →
   aggiornamento in `requirements*.txt` e nuova esecuzione di test e simulatore; nessuna patch → rischio accettato
   e motivato, valutando se il codice vulnerabile è raggiungibile (per esempio `retrain` non è esposta e non ha
