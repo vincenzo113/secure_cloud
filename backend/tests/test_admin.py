@@ -1,8 +1,6 @@
-"""Milestone (f): administrator area. Accounts, migration decisions, metrics, model monitoring, export, and the
+"""Milestone (f): administrator area. Accounts, migration decisions, metrics, model monitoring, and the
 rule that an administrator never obtains individual clinical data."""
 
-import csv
-import io
 import json
 import re
 import uuid
@@ -245,32 +243,6 @@ async def test_retraining_recommended_and_cleared():
         await ctx.__aexit__(None, None, None)
 
 
-# --- export ---
-async def test_export_is_pseudonymized(api):
-    _, ha_admin = await login_as(api, "admin")
-    _, hd = await login_as(api)
-    pid = (await new_patient(api, hd, {"name": "Carla Gialli", "birth_date": "1940-01-02"}))["id"]
-    for rec in HOLDOUT[:2]:
-        a = await new_assessment(api, hd, pid, rec)
-        await api.client.put(f"/api/v1/assessments/{a['id']}/confirmed-diagnosis", headers=hd,
-                             json={"label": rec["class"]})
-    unconfirmed = await new_assessment(api, hd, pid, HOLDOUT[3])
-
-    r = await api.client.get("/api/v1/admin/training-data/export", headers=ha_admin)
-    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
-    rows = list(csv.reader(io.StringIO(r.text)))
-    header, data = rows[0], rows[1:]
-    assert header[0] == "ID" and header[-1] == "class" and len(header) == 452
-    assert len(data) == int(r.headers["x-record-count"])
-    hmac_id = api.app.state.export_service.pseudonym(uuid.UUID(pid))
-    mine = [row for row in data if row[0] == hmac_id]
-    assert len(mine) == 2 and {row[-1] for row in mine} <= {"H", "P"}
-    assert [float(v) for v in mine[0][1:-1]] == list(HOLDOUT[0]["features"].values())
-    assert all(re.fullmatch(r"[0-9a-f]{64}", row[0]) for row in data)
-    for secret in (pid, "Carla", "1940-01-02", unconfirmed["id"]):
-        assert secret not in r.text
-
-
 # --- the administrator never sees individual clinical data ---
 async def test_no_admin_endpoint_returns_individual_clinical_data(api):
     _, ha_admin = await login_as(api, "admin")
@@ -282,7 +254,7 @@ async def test_no_admin_endpoint_returns_individual_clinical_data(api):
 
     responses = {}
     for method, path in _all_routes(api.app):
-        if method != "GET" or "{" in path or path.endswith("/export"):
+        if method != "GET" or "{" in path:
             continue
         r = await api.client.get(path, headers=ha_admin)
         if r.status_code == 200:
@@ -303,10 +275,8 @@ async def test_admin_actions_are_audited(api):
     await api.client.get("/api/v1/admin/metrics", headers={**ha_admin, "X-Request-ID": rid + "-1"})
     await api.client.post("/api/v1/admin/doctors", headers={**ha_admin, "X-Request-ID": rid + "-2"},
                           json={"username": f"dr-{uuid.uuid4().hex[:8]}", "display_name": "Dr. A"})
-    await api.client.get("/api/v1/admin/training-data/export", headers={**ha_admin, "X-Request-ID": rid + "-3"})
     rows = await sql(api.app, "log", "SELECT actor_id, action, outcome FROM audit_events WHERE request_id LIKE $1 "
                                      "ORDER BY id", rid + "%")
     assert [(r["action"], r["outcome"]) for r in rows] == [
-        ("admin.metrics.read", "success"), ("admin.account.create", "success"),
-        ("admin.training_data.export", "success")]
+        ("admin.metrics.read", "success"), ("admin.account.create", "success")]
     assert all(r["actor_id"] == admin_acc.id for r in rows)

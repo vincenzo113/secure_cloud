@@ -1,0 +1,63 @@
+# syntax=docker/dockerfile:1
+# Image "retrain": retraining job (python -m app.jobs.retrain) and maintenance scripts (setup_db, migrate,
+# register_model, create_admin). Runtime + retraining dependencies (requirements-retrain.txt) and the
+# model_training/ pipeline with its fixed inputs. Never exposed, never receives traffic: runs and exits.
+# Build context = repository root:
+#   docker build -f backend/Dockerfile.retrain -t secure-cloud/retrain:0.1.0 .
+#   docker run --rm ... secure-cloud/retrain:0.1.0 --job-id <uuid>
+# In WP3 the same image becomes a Kubernetes Job.
+
+ARG PYTHON_IMAGE=python:3.12-slim-trixie
+
+# ---------- stage 1: build the virtualenv ----------
+FROM ${PYTHON_IMAGE} AS build
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN python -m venv --without-pip /opt/venv
+# requirements-retrain.txt includes requirements.txt (-r): both in the same folder
+COPY backend/requirements.txt backend/requirements-retrain.txt /tmp/
+RUN pip --python /opt/venv/bin/python install --only-binary=:all: -r /tmp/requirements-retrain.txt
+
+# ---------- stage 2: runtime ----------
+FROM ${PYTHON_IMAGE} AS runtime
+LABEL org.opencontainers.image.title="secure-cloud-retrain" \
+      org.opencontainers.image.description="DARWIN Alzheimer classifier - retraining job and maintenance scripts" \
+      org.opencontainers.image.version="0.1.0"
+
+# MODEL_TRAINING_DIR: pipeline imported read-only by the job. MPLBACKEND / MPLCONFIGDIR: matplotlib headless,
+# cache in /tmp (the root filesystem is read-only). JOBLIB_TEMP_FOLDER: temporary files of the grid search.
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH=/opt/venv/bin:$PATH \
+    APP_ENV=production \
+    RETRAIN_LAUNCHER=none \
+    MODEL_STORE_DIR=/models \
+    MODEL_TRAINING_DIR=/app/model_training \
+    MPLBACKEND=Agg \
+    MPLCONFIGDIR=/tmp/matplotlib \
+    JOBLIB_TEMP_FOLDER=/tmp
+
+RUN python -m pip uninstall -y pip \
+ && groupadd --gid 10001 app \
+ && useradd --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin app \
+ && install -d -o 10001 -g 10001 -m 0750 /models
+
+COPY --from=build /opt/venv /opt/venv
+
+# same layout as the repository (/app/backend + /app/model_training): the default paths of config.py and of
+# scripts/register_model.py keep working. Everything owned by root: the job writes only in /models.
+WORKDIR /app/backend
+COPY model_training/*.py /app/model_training/
+COPY model_training/results/dev_set.csv model_training/results/holdout_set.csv model_training/results/model.json \
+     /app/model_training/results/
+COPY backend/alembic.ini ./
+COPY backend/migrations ./migrations
+COPY backend/scripts ./scripts
+COPY backend/app ./app
+RUN python -m compileall -q /app/backend /app/model_training
+
+USER 10001:10001
+
+# docker run <image> --job-id <uuid>   |   docker run <image> --enqueue
+# maintenance scripts: --entrypoint python <image> scripts/migrate.py upgrade
+ENTRYPOINT ["python", "-m", "app.jobs.retrain"]
+CMD ["--help"]

@@ -1730,35 +1730,6 @@
      }
     }
    }
-  },
-  "/api/v1/admin/training-data/export": {
-   "get": {
-    "tags": [
-     "admin"
-    ],
-    "summary": "Export Training Data",
-    "description": "Confirmed cases, pseudonymized: the patient id is replaced by an HMAC, no identifying data or dates.",
-    "operationId": "export_training_data_api_v1_admin_training_data_export_get",
-    "responses": {
-     "200": {
-      "description": "ID (HMAC), 450 features, class",
-      "content": {
-       "text/csv": {}
-      }
-     },
-     "401": {
-      "description": "Not authenticated"
-     },
-     "403": {
-      "description": "Not an administrator"
-     }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ]
-   }
   }
  },
  "components": {

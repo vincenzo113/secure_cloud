@@ -17,7 +17,6 @@ GENERATORS = {
     "JWT_SECRET": lambda: secrets.token_urlsafe(48),
     "PII_ENCRYPTION_KEYS": lambda: "p1:" + base64.b64encode(secrets.token_bytes(32)).decode(),
     "PII_ACTIVE_KEY_ID": lambda: "p1",
-    "EXPORT_HMAC_KEY": lambda: secrets.token_urlsafe(48),
 }
 
 

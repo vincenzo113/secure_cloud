@@ -55,6 +55,9 @@ come richiesto dal report per ogni WP.
 - `Dockerfile` (segnaposto) e `.github/workflows/container-scan.yml` alla radice esistevano già e restano come
   sono. Il vincolo di questo lavoro è non crearne di nuovi: nessun Dockerfile, compose, manifest Kubernetes o
   configurazione NGINX viene aggiunto.
+- **Aggiornamento (WP2)**: il vincolo valeva solo per WP1 ed è decaduto con l'inizio della containerizzazione. Il
+  `Dockerfile` segnaposto alla radice (`FROM scratch`) è stato eliminato; `container-scan.yml` ora costruisce e
+  scansiona le tre immagini di D21.
 
 ## D8. Revoca degli access token
 - **Decisione**: lista `revoked_access_tokens` in `credentials_db` con indice su `jti` (chiave primaria) e su
@@ -232,13 +235,12 @@ come richiesto dal report per ogni WP.
   ogni transizione (consigliato / rientrato) è scritta una sola volta in `operational_events`, serializzando le
   repliche con un advisory lock di PostgreSQL. Default (finestra 50, 20 errori, accuracy 0,65) scelti sotto
   l'accuracy dell'hold-out (0,73): da tarare con i dati reali.
-- **Export**: CSV con lo stesso formato di `dataset/data.csv` (ID, 450 feature, class), solo casi confermati.
-  L'ID è HMAC-SHA256 dell'id del paziente con una chiave segreta: i record dello stesso paziente restano
-  collegabili, ma l'id non è ricavabile. Nessuna data, nessun dato identificativo, nessun id di medico o valutazione.
+- **Export dei dati di training**: rimosso (endpoint `GET /admin/training-data/export`, `EXPORT_HMAC_KEY` e la
+  sezione nell'interfaccia admin). Il retraining legge i casi confermati direttamente dal database.
 - **Nessun dato clinico individuale all'admin**: verificato da un test che chiama tutti gli endpoint GET
   raggiungibili dall'admin e cerca pseudonimo, id della valutazione, nome, valori delle feature e decision
-  function, più il 403 su tutti gli endpoint clinici. Eccezioni previste dal prompt: lo pseudonimo nelle richieste
-  di migrazione e le feature pseudonimizzate dell'export.
+  function, più il 403 su tutti gli endpoint clinici. Unica eccezione prevista: lo pseudonimo nelle richieste
+  di migrazione (l'export pseudonimizzato dei dati di training è stato rimosso).
 - **Eventi operativi**: all'avvio `operational_events.startup` e `resource_status` = up (down allo spegnimento).
 
 ## D19. Retraining e versioni (milestone g) *(AI)*
@@ -288,3 +290,81 @@ come richiesto dal report per ogni WP.
 ## D12. Server in locale
 - Gunicorn non funziona su Windows: in locale si usa `uvicorn --workers N`. Il codice non dipende dal server, quindi
   in WP2 si potrà usare Gunicorn con worker Uvicorn.
+- **Aggiornamento (WP2)**: nel container resta `python -m app` (Uvicorn con `WORKERS=2`), senza Gunicorn: una
+  dipendenza in meno da scansionare, e in Kubernetes si scala aumentando le repliche, non i worker per pod.
+
+# WP2 – Containerizzazione
+
+## D21. Tre immagini *(AI)*
+- **Decisione**: tre immagini con build context la radice del repository e un `.dockerignore` a lista bianca:
+  | Immagine | Dockerfile | Contenuto | Esposta |
+  |---|---|---|---|
+  | `secure-cloud/api` | `backend/Dockerfile` | `requirements.txt`, codice dell'API, migrazioni, script | sì (8000, solo rete interna) |
+  | `secure-cloud/retrain` | `backend/Dockerfile.retrain` | `requirements-retrain.txt`, codice del backend, `model_training/*.py`, `dev_set.csv`, `holdout_set.csv`, `model.json` v1 | no |
+  | `secure-cloud/frontend` | `frontend/Dockerfile` | file statici e configurazione NGINX | sì (8080) |
+- **Alternative**: un'immagine unica API + retraining (un solo Dockerfile, il launcher `subprocess` torna a
+  funzionare); un Dockerfile con due target. Scartata l'immagine unica: scikit-learn, scipy, pandas e matplotlib
+  aggiungono centinaia di MB e CVE all'immagine che riceve traffico e viene scalata, e la grid search
+  consumerebbe CPU e memoria dei pod dell'API. Due Dockerfile separati invece di due target per tenere ogni
+  immagine leggibile da sola nella relazione; il costo è qualche riga ripetuta.
+- **Comune alle immagini Python**: base `python:3.12-slim-trixie` (da fissare per digest prima della scansione
+  finale), build in due stadi (il virtualenv si costruisce nel primo, senza pip; nel secondo pip viene rimosso
+  anche dall'interprete di sistema), solo wheel (`--only-binary=:all:`, nessun compilatore, nessun `setup.py`
+  eseguito), utente `10001` senza shell né home, codice di proprietà di root e precompilato (`compileall`), così il
+  container gira con filesystem in sola lettura. `CMD`/`ENTRYPOINT` in forma exec: il processo è PID 1 e riceve
+  `SIGTERM`.
+- Nessuna immagine contiene `backend/.env`, `secrets/`, test, virtualenv, `dataset/` o il model store: i segreti
+  arrivano a runtime (D23).
+
+## D22. Job di retraining e model store nei container *(AI)*
+- **Launcher**: nei container `RETRAIN_LAUNCHER=none` (impostato nell'immagine e nel compose). L'immagine `api` non
+  ha scikit-learn, quindi non può lanciare il job come sottoprocesso; `POST /admin/models/retrain` mette il job in
+  coda e lo esegue il container `retrain` (`docker compose run --rm retrain --job-id <id>`), che in WP3 diventa un
+  Job Kubernetes. Coerente con D10 e con l'avviso di produzione su `subprocess` (D20).
+- **Model store**: volume condiviso `models` montato su `/models`, in sola lettura nell'API e in scrittura solo nel
+  job e negli script. **Alternativa**: modello dentro l'immagine dell'API (immutabile, scansionata insieme al
+  codice), scartata perché ogni promozione richiederebbe build e nuova scansione. La verifica dell'hash all'avvio
+  (D3) resta l'unico controllo d'integrità e vale allo stesso modo. Promozione: `MODEL_VERSION`/`MODEL_SHA256` in
+  `secrets/backend.env` e ricreazione del container `api` (in WP3: PVC + rolling update).
+- **Script di manutenzione**: servizio `tools` con l'immagine `retrain` (contiene `model_training/results/model.json`
+  per `register_model.py`); `secrets/backend.env` è montato come `backend/.env` perché `setup_db.py`,
+  `generate_secrets.py` e `register_model.py --activate` scrivono lì.
+
+## D23. Rete, segreti e hardening del compose *(AI)*
+- **Reti**: `public` (solo il frontend, con la porta pubblicata su `127.0.0.1:8080`), `app` interna (frontend ↔ api),
+  `data` interna (api, retrain, tools ↔ db). API, database e job non hanno uscita verso internet; il database non
+  pubblica porte.
+- **Proxy**: `FORWARDED_ALLOW_IPS` è la sottorete della rete `app` (`172.30.1.0/24`): l'API accetta
+  `X-Forwarded-For` solo da NGINX, che lo sovrascrive con l'indirizzo del client. Il rate limit per IP del login
+  non si aggira con un header falso. In locale, dietro il port forwarding di Docker Desktop, tutti i client
+  dell'host appaiono con lo stesso indirizzo.
+- **Segreti**: `secrets/pg_superuser.txt` (secret di compose, letto da Postgres con `POSTGRES_PASSWORD_FILE`) e
+  `secrets/backend.env` (`env_file` di api e retrain). Cartella esclusa da git e dal build context.
+  **Limite noto**: il file unico dà all'API anche `MIGRATOR_PASSWORD` e `RETRAIN_JOB_PASSWORD`, che non usa. In WP3
+  i Secret Kubernetes vanno separati per carico di lavoro (API, job, migrazioni).
+- **Hardening**: `read_only: true` con `/tmp` in tmpfs, `cap_drop: [ALL]`, `no-new-privileges` per api, frontend,
+  retrain e tools. Postgres tiene solo le capability che servono al suo entrypoint per passare all'utente
+  `postgres`.
+
+## D24. Frontend servito da NGINX *(AI)*
+- **Decisione**: `nginxinc/nginx-unprivileged` (Alpine, uid 101, porta 8080) con i file statici copiati e una
+  configurazione propria (`frontend/nginx/`). Il comando di avvio (`nginx -g "daemon off;"`) è quello dell'immagine
+  base, riscritto esplicitamente nel Dockerfile.
+- **Alternativa**: `python:3.12-slim` + `CMD ["python", "dev_server.py"]`, scartata: `http.server` è sconsigliato in
+  produzione (nessun limite su body e timeout, risposta del backend letta tutta in memoria), e l'immagine
+  conterrebbe un interprete Python intero solo per servire file statici, con più CVE.
+- **Configurazione**: stessi header di `dev_server.py` più `Referrer-Policy`, `Permissions-Policy`, COOP/CORP e la
+  CSP come header (con `frame-ancestors`, che il `<meta>` non supporta); proxy di `/api/`, `/healthz`, `/readyz`,
+  `/version` verso `api:8000` con il DNS di Docker risolto a ogni richiesta (segue i riavvii e
+  `--scale api=N`). In WP3 il proxy lo fa l'Ingress e quei due blocchi si tolgono; HSTS va dove termina il TLS.
+
+## D25. Analisi delle vulnerabilità *(AI)*
+- **Locale (deliverable WP2)**: Docker Scout su ciascuna immagine con `scripts/scout-scan.ps1` (SBOM, quickview,
+  CVE in markdown e SARIF, CVE high/critical con fix, raccomandazioni sull'immagine base, confronto tra tag). I
+  report finiscono in `reports/scout/<etichetta>/` per il confronto prima/dopo.
+- **CI**: `container-scan.yml` costruisce le tre immagini (matrice) e usa grype, che non richiede credenziali Docker
+  Hub: report completo come artifact, pipeline che fallisce per CVE high/critical con una patch disponibile.
+- **Triage**: pacchetto del sistema operativo → immagine base aggiornata o più piccola; pacchetto Python →
+  aggiornamento in `requirements*.txt` e nuova esecuzione di test e simulatore; nessuna patch → rischio accettato
+  e motivato, valutando se il codice vulnerabile è raggiungibile (per esempio `retrain` non è esposta e non ha
+  accesso a internet).

@@ -10,7 +10,7 @@ proxy. Le motivazioni delle scelte sono in [`DECISIONS.md`](DECISIONS.md), i tes
 |---|---|---|
 | Paziente | nulla (nessun account): l'invio dei suoi dati è simulato | — |
 | Medico | lettura/scrittura solo sui **propri** pazienti; richiesta di migrazione | `require_role("doctor")` + filtro per proprietario in **ogni** query del service layer |
-| Amministratore | account dei medici, migrazioni, metriche aggregate, modelli, export pseudonimizzato | `require_role("admin")`; nessun endpoint admin legge cartelle cliniche; 403 sugli endpoint clinici |
+| Amministratore | account dei medici, migrazioni, metriche aggregate, modelli | `require_role("admin")`; nessun endpoint admin legge cartelle cliniche; 403 sugli endpoint clinici |
 
 - **Autorizzazione a livello di oggetto (BOLA)**: un paziente o una valutazione di un altro medico produce lo
   stesso 404 di un oggetto inesistente, con lo stesso corpo (non se ne rivela l'esistenza). Test:
@@ -19,8 +19,8 @@ proxy. Le motivazioni delle scelte sono in [`DECISIONS.md`](DECISIONS.md), i tes
   con un ruolo diverso da quello reale è rifiutato.
 - **Amministratore senza dati clinici**: `test_admin.py::test_no_admin_endpoint_returns_individual_clinical_data`
   chiama tutti gli endpoint GET raggiungibili dall'admin e cerca pseudonimo, id della valutazione, nome, valori
-  delle feature e della decision function. Eccezioni previste dal progetto: lo pseudonimo nelle richieste di
-  migrazione e le feature pseudonimizzate dell'export di training.
+  delle feature e della decision function. Unica eccezione prevista dal progetto: lo pseudonimo nelle richieste di
+  migrazione.
 
 ## 2. Autenticazione
 

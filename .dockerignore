@@ -1,0 +1,30 @@
+# Build context = repository root, shared by the three images (backend/Dockerfile, backend/Dockerfile.retrain,
+# frontend/Dockerfile). Allow-list: everything is excluded, then only what the images need is re-included.
+# Never in the context: backend/.env, secrets/, virtualenvs, tests, dataset/, models/, results not needed.
+*
+
+# --- api + retrain: backend code and pinned dependencies ---
+!backend/app/
+!backend/migrations/
+!backend/scripts/
+!backend/alembic.ini
+!backend/requirements.txt
+!backend/requirements-retrain.txt
+
+# --- retrain only: pipeline code and the fixed inputs of the retraining (read-only in the image) ---
+!model_training/*.py
+!model_training/results/dev_set.csv
+!model_training/results/holdout_set.csv
+!model_training/results/model.json
+
+# --- frontend: static files and NGINX configuration (dev_server.py stays out) ---
+!frontend/index.html
+!frontend/css/
+!frontend/js/
+!frontend/nginx/
+
+# --- always excluded, even inside the folders above ---
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*

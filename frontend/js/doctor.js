@@ -128,17 +128,6 @@ function newAssessmentCard(patientId, done) {
     return null;
   }
 
-  const file = h("input", {
-    type: "file", accept: ".csv,.json,text/csv,application/json",
-    onchange: async () => {
-      if (!file.files[0]) return;
-      if (file.files[0].size > 2 * 1024 * 1024) { toast("File troppo grande (max 2 MB)", "error"); return; }
-      textarea.value = await file.files[0].text();
-      const err = parse();
-      if (err) toast(err, "error");
-      else toast(`${records.length} record letti${records.length > 1 ? ": scegli quale valutare" : ""}`);
-    },
-  });
   textarea.addEventListener("change", parse);
 
   const submit = h("button", {
@@ -156,9 +145,9 @@ function newAssessmentCard(patientId, done) {
 
   return h("section", { class: "card" },
     h("h2", {}, "Nuova valutazione (test DARWIN)"),
-    h("p", { class: "muted" }, "Carica il record completo con le 450 feature dei 25 task di scrittura."),
-    h("div", { class: "row" }, file, picker),
+    h("p", { class: "muted" }, "Incolla il record completo con le 450 feature dei 25 task di scrittura (CSV o JSON)."),
     textarea,
+    picker,
     h("div", { class: "row" }, submit));
 }
 

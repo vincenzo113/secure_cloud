@@ -1,5 +1,4 @@
-"""Administrator area: doctor accounts, migration decisions, aggregated metrics, model status, pseudonymized
-training-data export. No endpoint here returns individual clinical records.
+"""Administrator area: doctor accounts, migration decisions, aggregated metrics, model status. No endpoint here returns individual clinical records.
 """
 
 import uuid
@@ -8,7 +7,6 @@ from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Path, Query, Request
-from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.v1.schemas import MigrationOut
@@ -16,7 +14,6 @@ from app.security.dependencies import request_context, require_role
 from app.services.admin_accounts import AccountView, AdminAccountService
 from app.services.auth import Principal
 from app.services.context import RequestContext
-from app.services.export import ExportService
 from app.services.migrations import MigrationService
 from app.services.model_registry import ModelRegistryService
 from app.services.monitoring import MonitoringService
@@ -35,7 +32,6 @@ def _svc(name: str):
 accounts_svc = _svc("admin_account_service")
 migrations_svc = _svc("migration_service")
 monitoring_svc = _svc("monitoring_service")
-export_svc = _svc("export_service")
 
 
 # --- schemas ---
@@ -237,14 +233,3 @@ async def list_retrain_jobs(p: Principal = Depends(admin), svc: ModelRegistrySer
 async def get_retrain_job(job_id: uuid.UUID, p: Principal = Depends(admin),
                           svc: ModelRegistryService = Depends(registry_svc)):
     return RetrainJobOut(**asdict(await svc.get_job(job_id)))
-
-
-@router.get("/training-data/export", response_class=Response,
-            responses={200: {"content": {"text/csv": {}}, "description": "ID (HMAC), 450 features, class"}})
-async def export_training_data(ctx: RequestContext = Depends(request_context), p: Principal = Depends(admin),
-                               svc: ExportService = Depends(export_svc)) -> Response:
-    """Confirmed cases, pseudonymized: the patient id is replaced by an HMAC, no identifying data or dates."""
-    body, n = await svc.training_data_csv(ctx, p)
-    return Response(body, media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="training_data.csv"',
-                             "X-Record-Count": str(n)})

@@ -3,19 +3,41 @@ on:
   push:
   pull_request:
   schedule:
-    - cron: "0 6 * * 1"   # ogni lunedì alle 06:00 UTC
+    - cron: "0 6 * * 1"   # ogni lunedì alle 06:00 UTC: nuove CVE anche senza nuovi commit
+
+permissions:
+  contents: read
 
 jobs:
   scan:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false        # una immagine vulnerabile non nasconde il risultato delle altre
+      matrix:
+        include:
+          - image: api
+            dockerfile: backend/Dockerfile
+          - image: retrain
+            dockerfile: backend/Dockerfile.retrain
+          - image: frontend
+            dockerfile: frontend/Dockerfile
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build image
-        run: docker build -t secure-cloud:ci . 
+      - name: Build image (context = repository root)
+        run: docker build --pull -f ${{ matrix.dockerfile }} -t secure-cloud/${{ matrix.image }}:ci .
 
       - name: Install grype
         run: curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
 
-      - name: Scan (fail on fixable high+)
-        run: grype docker:secure-cloud:ci --only-fixed --fail-on high
+      - name: Report (all severities, saved as artifact)
+        run: grype docker:secure-cloud/${{ matrix.image }}:ci -o table --file grype-${{ matrix.image }}.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grype-${{ matrix.image }}
+          path: grype-${{ matrix.image }}.txt
+
+      - name: Gate (fail on fixable high+)
+        run: grype docker:secure-cloud/${{ matrix.image }}:ci --only-fixed --fail-on high

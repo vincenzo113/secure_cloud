@@ -105,16 +105,6 @@ class Settings(BaseSettings):
     monitor_min_samples: int = Field(default=20, ge=1)         # no accuracy alarm with fewer confirmed cases
     metrics_default_hours: int = Field(default=24, ge=1, le=24 * 90)   # latency / error-rate period
 
-    # --- pseudonymized export of the training data ---
-    export_hmac_key: SecretStr | None = None       # >= 32 bytes; replaces the patient id with HMAC-SHA256
-
-    @field_validator("export_hmac_key")
-    @classmethod
-    def _strong_hmac_key(cls, value):
-        if value is not None and len(value.get_secret_value().encode()) < 32:
-            raise ValueError("EXPORT_HMAC_KEY must be at least 32 bytes")
-        return value
-
     # --- authentication ---
     jwt_secret: SecretStr | None = None            # HMAC key of the access tokens (>= 32 bytes), required
     jwt_key_id: str = "k1"                         # 'kid' header of the tokens signed with jwt_secret

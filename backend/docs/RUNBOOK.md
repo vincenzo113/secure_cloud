@@ -30,7 +30,7 @@ Database, utenti e privilegi (chiede la password di `postgres`, che non viene sa
 .venv\Scripts\python.exe scripts\setup_db.py
 ```
 
-Segreti applicativi (JWT, chiave di cifratura dei dati identificativi, chiave HMAC dell'export): generati a caso
+Segreti applicativi (JWT, chiave di cifratura dei dati identificativi): generati a caso
 e scritti in `.env`, mai stampati; quelli già presenti non vengono toccati.
 
 ```powershell
@@ -76,7 +76,6 @@ con i commenti è in [`.env.example`](../.env.example). Le principali:
 | `MODEL_VERSION`, `MODEL_SHA256`, `MODEL_STORE_DIR` | modello attivo e hash atteso |
 | `JWT_SECRET`, `JWT_KEY_ID`, `JWT_PREVIOUS_SECRETS` | firma dei token e rotazione |
 | `PII_ENCRYPTION_KEYS`, `PII_ACTIVE_KEY_ID` | cifratura di nome e data di nascita |
-| `EXPORT_HMAC_KEY` | pseudonimi dell'export di training |
 | `LOGIN_*`, `ACCESS_TOKEN_TTL_S`, `REFRESH_TOKEN_TTL_S` | blocco, rate limit, durata dei token |
 | `MONITOR_*` | soglie del "retraining consigliato" |
 | `RETRAIN_LAUNCHER`, `RETRAIN_PYTHON` | avvio del job di retraining |
@@ -186,10 +185,6 @@ punto 1: tutti gli access token emessi diventano subito invalidi.
 2. ricifrare i dati esistenti: `python scripts\reencrypt_pii.py` (conteggio per chiave), poi con `--apply`;
 3. quando il conteggio di `p1` è 0, rimuovere `p1` da `PII_ENCRYPTION_KEYS` e riavviare.
 
-**Chiave HMAC dell'export:** cambiare `EXPORT_HMAC_KEY` e riavviare. Gli pseudonimi degli export successivi
-cambiano: export fatti con chiavi diverse non sono collegabili tra loro (va fatto apposta, per esempio dopo una
-divulgazione).
-
 **Password dei database:** togliere da `.env` la riga `*_PASSWORD` dell'utente da cambiare, rilanciare
 `scripts\setup_db.py` (genera la nuova password e la applica con `ALTER ROLE`) e riavviare.
 
@@ -212,3 +207,138 @@ divulgazione).
 | login sempre 401 per un utente | account bloccato (attendere `LOGIN_LOCKOUT_S`), disattivato o password errata: per scelta l'errore è identico |
 | 429 al login | rate limit per IP o username: attendere `Retry-After` |
 | job di retraining `failed` | messaggio nel campo `error` del job e in `models/jobs/<id>.log`; spesso `RETRAIN_PYTHON` non impostato o modello attivo non verificabile |
+
+## 11. Container (Docker Compose, WP2)
+
+Comandi eseguiti dalla **radice del repository** (non da `backend/`), con Docker Desktop avviato. Le scelte sono in
+[`DECISIONS.md`](DECISIONS.md) D21–D25.
+
+| Servizio | Immagine | Avvio | Note |
+|---|---|---|---|
+| `db` | `postgres:17-alpine` | `up` | nessuna porta pubblicata, rete `data` interna |
+| `api` | `secure-cloud/api` (`backend/Dockerfile`) | `up` | `/models` in sola lettura, `RETRAIN_LAUNCHER=none` |
+| `frontend` | `secure-cloud/frontend` (`frontend/Dockerfile`) | `up` | unico ingresso: <http://127.0.0.1:8080> |
+| `retrain` | `secure-cloud/retrain` (`backend/Dockerfile.retrain`) | `run` (profilo `jobs`) | esegue un job in coda e termina |
+| `tools` | `secure-cloud/retrain` | `run` (profilo `tools`) | script di `backend/scripts/` |
+
+### Primo avvio
+
+Segreti locali (cartella `secrets/`, esclusa da git e dalle immagini): la password del superuser di Postgres,
+generata a caso, e un `backend.env` vuoto che gli script riempiono. Va creato **prima** di qualsiasi comando
+`docker compose`: se manca, Docker crea al suo posto una cartella.
+
+```powershell
+New-Item -ItemType Directory -Force secrets | Out-Null; $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [BitConverter]::ToString($b).Replace('-','').ToLower() | Set-Content -NoNewline -Encoding ascii secrets\pg_superuser.txt; New-Item -ItemType File secrets\backend.env | Out-Null
+```
+
+Build delle tre immagini:
+
+```powershell
+docker compose --profile jobs --profile tools build
+```
+
+Database e bootstrap. `setup_db.py` chiede la password del superuser: è il contenuto di
+`secrets\pg_superuser.txt`. Gli script scrivono password, chiavi e modello attivo in `secrets\backend.env`.
+
+```powershell
+docker compose up -d db
+```
+
+```powershell
+docker compose run --rm tools scripts/setup_db.py --no-test
+```
+
+```powershell
+docker compose run --rm tools scripts/generate_secrets.py
+```
+
+```powershell
+docker compose run --rm tools scripts/migrate.py upgrade
+```
+
+```powershell
+docker compose run --rm tools scripts/register_model.py --activate
+```
+
+```powershell
+docker compose run --rm tools scripts/create_admin.py --username admin --display-name "Amministratore"
+```
+
+Avvio e verifica (`/readyz` deve rispondere `ready`):
+
+```powershell
+docker compose up -d
+```
+
+```powershell
+docker compose ps
+```
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8080/readyz
+```
+
+Log JSON di un servizio: `docker compose logs -f api`.
+
+### Flusso end-to-end e carico
+
+Come al §5, ma attraverso NGINX (dal venv dell'host):
+
+```powershell
+backend\.venv\Scripts\python.exe backend\scripts\simulate_patients.py --base-url http://127.0.0.1:8080 --doctor dr.rossi --admin admin --patients 10 --confirm --concurrency 8
+```
+
+Più repliche dell'API dietro lo stesso NGINX (il proxy le risolve a ogni richiesta):
+
+```powershell
+docker compose up -d --scale api=3
+```
+
+### Retraining, promozione e rollback
+
+1. L'admin chiama `POST /api/v1/admin/models/retrain`: il job resta `queued` (launcher `none`).
+2. Il job lo esegue il container `retrain`, che scrive la nuova versione nel volume `models`:
+
+```powershell
+docker compose run --rm retrain --job-id <id>
+```
+
+3. Approvazione come al §7. Promozione o rollback: `MODEL_VERSION` e `MODEL_SHA256` in `secrets\backend.env`, poi
+
+```powershell
+docker compose up -d --force-recreate api
+```
+
+### Analisi delle vulnerabilità (Docker Scout)
+
+Richiede `docker login`. Lo script analizza le tre immagini locali e salva SBOM, CVE (markdown e SARIF),
+raccomandazioni sull'immagine base e confronto tra tag in `reports\scout\<etichetta>\`:
+
+```powershell
+.\scripts\scout-scan.ps1 -Label before
+```
+
+Dopo le correzioni (immagine base o `requirements*.txt` aggiornati), nuova build con un altro tag e confronto:
+
+```powershell
+$env:TAG = "0.1.1"; docker compose --profile jobs --profile tools build; .\scripts\scout-scan.ps1 -Label after -Tag 0.1.1 -CompareTo 0.1.0
+```
+
+In CI `.github/workflows/container-scan.yml` costruisce le tre immagini e le scansiona con grype: il job fallisce
+per CVE high/critical con una patch disponibile.
+
+### Arresto e pulizia
+
+`docker compose down` ferma e rimuove i container; i volumi `pgdata` e `models` restano.
+`docker compose down -v` cancella **anche** database e modelli, in modo irreversibile.
+
+### Problemi frequenti (container)
+
+| Sintomo | Causa probabile |
+|---|---|
+| `env file …secrets/backend.env not found` | cartella `secrets/` non creata (vedi Primo avvio) |
+| `secrets/backend.env` è una cartella | un comando `docker compose run tools` è partito prima della creazione del file: cancellare la cartella e creare il file |
+| `api` riavvia in loop, `MODEL_VERSION` mancante | bootstrap non completato (`register_model.py --activate`) |
+| `api` unhealthy, `*_db: fail` | password in `secrets/backend.env` non allineate al database: rilanciare `setup_db.py` |
+| `PermissionError` su `/app/backend/.env` (host Linux) | il file montato deve essere scrivibile dall'uid 10001 del container |
+| build: `No matching distribution … (from --only-binary)` | un pacchetto non ha la wheel per Linux: togliere il flag e aggiungere `build-essential` solo allo stadio di build |

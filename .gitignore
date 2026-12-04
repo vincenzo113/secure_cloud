@@ -8,3 +8,5 @@ node_modules/
 __pycache__/
 *.pyc
 .claude/
+# container secrets (compose.yaml): PostgreSQL superuser and application secrets, never versioned
+/secrets/

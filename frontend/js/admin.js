@@ -2,7 +2,7 @@
 // No view shows clinical data of a single patient (the API does not return any).
 
 import { api } from "./api.js";
-import { h, mount, table, fmtDate, fmtPct, shortId, run, formData, toast } from "./dom.js";
+import { h, mount, table, fmtDate, fmtPct, shortId, run, formData } from "./dom.js";
 import { statusBadge } from "./doctor.js";
 
 const A = "/api/v1/admin";
@@ -147,26 +147,7 @@ export async function modelView(root) {
         { label: "Terminato", render: (j) => fmtDate(j.finished_at) },
         { label: "Versione prodotta", render: (j) => j.result_version || "—" },
         { label: "Errore", render: (j) => j.error || "" },
-      ], jobs, "Nessun job.")),
-    h("section", { class: "card" },
-      h("h2", {}, "Dati di training"),
-      h("p", { class: "muted" }, "CSV dei soli casi con diagnosi confermata, con l'id del paziente sostituito da un HMAC."),
-      exportButton()));
-}
-
-function exportButton() {
-  const btn = h("button", { class: "secondary", onclick: async () => {
-    const res = await run(btn, () => api("GET", `${A}/training-data/export`, null, { blob: true }));
-    if (!res) return;
-    const url = URL.createObjectURL(res.blob);
-    const a = h("a", { href: url, download: "training_data.csv" });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    toast(`Esportati ${res.headers.get("x-record-count") ?? "?"} record`);
-  } }, "Scarica CSV");
-  return btn;
+      ], jobs, "Nessun job.")));
 }
 
 // ---------- metrics ----------

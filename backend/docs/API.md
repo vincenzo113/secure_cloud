@@ -171,7 +171,3 @@ Sensibilità = recall di `P`, specificità = recall di `H`, calcolate sui casi c
 | `POST /admin/models/retrain` | 202 `{"id": "…", "status": "queued", …}`: il job gira in un processo separato; 409 se ce n'è già uno in corso |
 | `GET /admin/retrain-jobs` · `GET /admin/retrain-jobs/{id}` | stato dei job (`queued`, `running`, `succeeded`, `failed`), versione prodotta, errore |
 | `POST /admin/models/{version}/approve` | `candidate` → `approved` (409 se rifiutato o se il file su disco è cambiato). Il modello diventa attivo solo riavviando con la nuova configurazione (`RUNBOOK.md`) |
-
-### `GET /admin/training-data/export`
-CSV `ID, <450 feature>, class` con i soli casi confermati; `ID` = HMAC-SHA256 dell'id del paziente. Header
-`X-Record-Count` con il numero di record.

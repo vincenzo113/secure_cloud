@@ -7,7 +7,7 @@ partire dai 25 task di scrittura del dataset DARWIN, con il modello SVM di `mode
   ciascuno con il proprio utente a privilegi minimi.
 - Medici: pazienti pseudonimizzati, predizione sincrona sulle 450 feature, diagnosi confermata, richieste di
   migrazione. Amministratori: account, migrazioni, metriche aggregate, monitoraggio del modello, retraining e
-  versioni, export pseudonimizzato; mai dati clinici individuali.
+  versioni; mai dati clinici individuali.
 - Configurazione e segreti solo da variabili d'ambiente.
 
 | Documento | Contenuto |

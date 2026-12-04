@@ -1,0 +1,159 @@
+# Local stack on Docker Desktop (WP2): three images + PostgreSQL. Instructions: backend/docs/RUNBOOK.md §11.
+#
+#   browser ──127.0.0.1:8080──> frontend (NGINX) ──app──> api (FastAPI) ──data──> db (PostgreSQL 17)
+#                                                                         retrain / tools (run on demand) ──data──┘
+#
+# Networks: only "frontend" publishes a port (on 127.0.0.1). "app" and "data" are internal: api, db, retrain and
+# tools have no route to the internet and the database is reachable only by the backend containers.
+# Secrets: secrets/backend.env (application secrets, written by the tools scripts) and
+# secrets/pg_superuser.txt (PostgreSQL superuser). Both stay out of git and out of the images.
+
+name: secure-cloud
+
+x-backend-env: &backend-env
+  # non-secret configuration; real environment variables override the values in secrets/backend.env
+  APP_ENV: production
+  LOG_LEVEL: INFO
+  DOCS_ENABLED: "false"
+  HSTS_ENABLED: "false"            # plain HTTP on 127.0.0.1; TLS (and HSTS) arrive with the Ingress in WP3
+  DB_HOST: db
+  DB_PORT: "5432"
+  MODEL_STORE_DIR: /models
+  RETRAIN_LAUNCHER: none           # the API only queues the job; the "retrain" container runs it
+
+x-hardening: &hardening
+  read_only: true                  # root filesystem read-only: only volumes and /tmp are writable
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_superuser
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --encoding=UTF8"
+    secrets: [pg_superuser]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [data]
+    # the entrypoint starts as root and switches to the postgres user: these capabilities only
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    # To run scripts from the host venv instead of the tools container, publish the port on loopback only:
+    # ports: ["127.0.0.1:5432:5432"]   (and put "data" back to internal: false, see networks below)
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: secure-cloud/api:${TAG:-0.1.0}
+    env_file:
+      - path: secrets/backend.env
+        required: true
+    environment:
+      <<: *backend-env
+      WORKERS: "2"                         # per container; scale with replicas (--scale api=N, WP3: Deployment)
+      FORWARDED_ALLOW_IPS: 172.30.1.0/24   # X-Forwarded-For trusted only from the "app" network (NGINX)
+    volumes:
+      - models:/models:ro                  # the API only reads the model store
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    networks: [app, data]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:                           # /readyz: model loaded and the three databases reachable
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 3
+    stop_grace_period: 20s
+    restart: unless-stopped
+    <<: *hardening
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: secure-cloud/frontend:${TAG:-0.1.0}
+    ports:
+      - "127.0.0.1:8080:8080"              # the only entry point from the host
+    tmpfs: ["/tmp:size=16m,mode=1777"]   # pid file and temp files of nginx-unprivileged
+    networks: [public, app]
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+    <<: *hardening
+
+  # Retraining job: started by hand after POST /api/v1/admin/models/retrain has queued it
+  #   docker compose run --rm retrain --job-id <id>
+  retrain:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.retrain
+    image: secure-cloud/retrain:${TAG:-0.1.0}
+    profiles: [jobs]
+    env_file:
+      - path: secrets/backend.env
+        required: true
+    environment:
+      <<: *backend-env
+    volumes:
+      - models:/models                     # the only writer of the model store
+    tmpfs: ["/tmp:size=512m,mode=1777"]    # joblib / matplotlib temporary files
+    networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+    <<: *hardening
+
+  # Maintenance scripts, same image as retrain (needs model_training/results/model.json for register_model):
+  #   docker compose run --rm tools scripts/migrate.py upgrade
+  # secrets/backend.env is mounted as backend/.env because the scripts write passwords, keys and the active
+  # model there (setup_db.py, generate_secrets.py, register_model.py --activate).
+  tools:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.retrain
+    image: secure-cloud/retrain:${TAG:-0.1.0}
+    profiles: [tools]
+    entrypoint: ["python"]
+    command: ["--version"]
+    environment:
+      <<: *backend-env
+    volumes:
+      - models:/models
+      - ./secrets/backend.env:/app/backend/.env
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+    <<: *hardening
+
+networks:
+  public: {}                     # outbound + published port of the frontend
+  app:
+    internal: true               # frontend <-> api
+    ipam:
+      config:
+        - subnet: 172.30.1.0/24
+  data:
+    internal: true               # api / retrain / tools <-> db
+
+volumes:
+  pgdata: {}                     # PostgreSQL data (WP3: PersistentVolumeClaim or managed database)
+  models: {}                     # model store: read-only for api, read-write for retrain (WP3: PVC)
+
+secrets:
+  pg_superuser:
+    file: ./secrets/pg_superuser.txt

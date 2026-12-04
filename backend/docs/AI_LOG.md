@@ -35,5 +35,15 @@ Le correzioni chieste dal team sono riportate in `PLAN.md` §5.
 | g | Criterio di confronto | metriche salvate nei `model.json`; valutazione con l'inferenza del servizio | valutazione di candidato e attivo con lo stesso codice NumPy del servizio sull'hold-out fisso (D19) |
 | h | Avvisi di configurazione | nessuno; blocco dell'avvio; avvisi | avvisi all'avvio in produzione (docs attivi, HSTS spento, DEBUG, job sull'host dell'API) |
 
+### WP2 – Containerizzazione
+
+| Argomento | Alternative considerate | Decisione |
+|---|---|---|
+| Numero di immagini | immagine unica API + retraining; un Dockerfile con due target; tre Dockerfile | tre immagini (api, retrain, frontend): l'immagine esposta e scalata resta senza scikit-learn (D21) |
+| Avvio del job nei container | sottoprocesso dell'API; container separato | container `retrain` con `RETRAIN_LAUNCHER=none`, in WP3 Job Kubernetes (D22) |
+| Model store | modello dentro l'immagine; volume condiviso | volume `models`, in sola lettura per l'API; l'integrità resta affidata a `MODEL_SHA256` (D22) |
+| Server del frontend | `python dev_server.py`; NGINX unprivileged | NGINX: server di produzione, immagine piccola, stessa tecnologia dell'Ingress di WP3 (D24) |
+| Scansione in CI | Docker Scout (richiede login Docker Hub); grype | grype in CI, Docker Scout in locale per la relazione (D25) |
+
 **Cosa ha verificato il team**: il piano e lo schema dei database prima dell'implementazione, le correzioni su
 retraining e privilegi (PLAN.md §5) e il risultato di ogni milestone (test eseguiti, cosa funziona, ipotesi).

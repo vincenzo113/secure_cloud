@@ -17,8 +17,7 @@ sys.path.insert(0, str(BACKEND_DIR / "scripts"))   # scripts/migrate.py is reuse
 
 TEST_JWT_SECRET = "test-only-jwt-secret-0123456789-abcdefghijklmnop"
 TEST_PII_KEY = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="       # bytes 0..31, tests only
-PII_SETTINGS = {"pii_encryption_keys": f"t1:{TEST_PII_KEY}", "pii_active_key_id": "t1",
-                "export_hmac_key": "test-only-export-hmac-key-0123456789abcdef"}
+PII_SETTINGS = {"pii_encryption_keys": f"t1:{TEST_PII_KEY}", "pii_active_key_id": "t1"}
 
 # model store of the tests: a temporary copy of model_training/results/model.json as v1 (never the real store)
 REFERENCE_DIR = BACKEND_DIR.parent / "model_training" / "results"

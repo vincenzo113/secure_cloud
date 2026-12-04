@@ -20,8 +20,9 @@ def test_openapi_spec_lists_every_endpoint():
     paths = spec["paths"]
     for path in ("/api/v1/auth/login", "/api/v1/patients/{patient_id}/assessments",
                  "/api/v1/assessments/{assessment_id}/confirmed-diagnosis", "/api/v1/admin/metrics",
-                 "/api/v1/admin/models/{version}/approve", "/api/v1/admin/training-data/export", "/readyz"):
+                 "/api/v1/admin/models/{version}/approve", "/readyz"):
         assert path in paths, path
+    assert "/api/v1/admin/training-data/export" not in paths
     assert "bearer" in str(spec["components"]["securitySchemes"]).lower()
 
 

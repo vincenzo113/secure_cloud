@@ -26,7 +26,6 @@ from app.ml.loader import load_active_model
 from app.security.crypto import FieldCipher
 from app.services.admin_accounts import AdminAccountService
 from app.services.clinical import ClinicalService
-from app.services.export import ExportService
 from app.services.model_registry import ModelRegistryService
 from app.services.monitoring import MonitoringService
 from app.services.operations import OperationsLog
@@ -73,7 +72,6 @@ def create_app(settings: Settings | None = None, *, connect_databases: bool = Tr
             app.state.migration_service = MigrationService(databases, app.state.audit)
             app.state.admin_account_service = AdminAccountService(databases, passwords, app.state.audit)
             app.state.monitoring_service = MonitoringService(settings, databases, model, app.state.audit)
-            app.state.export_service = ExportService(settings, databases, feature_schema(), app.state.audit)
             app.state.model_registry_service = ModelRegistryService(settings, databases, model, app.state.audit)
             # model monitoring after every confirmed diagnosis (writes the state transitions to log_db)
             app.state.clinical_service.after_confirmation.append(app.state.monitoring_service.check_and_record)
