@@ -374,8 +374,10 @@ come richiesto dal report per ogni WP.
 - **Locale (deliverable WP2)**: Docker Scout su ciascuna immagine con `scripts/scout-scan.ps1` (SBOM, quickview,
   CVE in markdown e SARIF, CVE high/critical con fix, raccomandazioni sull'immagine base, confronto tra tag). I
   report finiscono in `reports/scout/<etichetta>/` per il confronto prima/dopo.
-- **CI**: `container-scan.yml` costruisce le tre immagini (matrice) e usa grype, che non richiede credenziali Docker
-  Hub: report completo come artifact, pipeline che fallisce per CVE high/critical con una patch disponibile.
+- **CI**: `container-scan.yml` costruisce le tre immagini (matrice) e le analizza con Docker Scout, lo stesso
+  strumento usato in locale: report completo nel riepilogo del job e come artifact SARIF, pipeline che fallisce per
+  CVE high/critical con una patch disponibile. Scout richiede il login a Docker Hub: secret del repository
+  `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN` (personal access token in sola lettura).
 - **Multi-architettura**: le CVE dei pacchetti del sistema operativo possono differire tra amd64 e arm64, quindi la
   CI scansiona entrambe le piattaforme di ogni immagine.
 - **Triage**: pacchetto del sistema operativo → immagine base aggiornata o più piccola; pacchetto Python →

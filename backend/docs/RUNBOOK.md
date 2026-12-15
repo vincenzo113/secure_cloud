@@ -343,7 +343,9 @@ $env:TAG = "0.1.1"; docker buildx bake --load; .\scripts\scout-scan.ps1 -Label a
 
 Scout analizza l'architettura dell'host; per l'altra: `docker scout cves local://secure-cloud/api:0.1.0 --platform linux/arm64`.
 In CI `.github/workflows/container-scan.yml` costruisce le tre immagini per amd64 e arm64 (6 job) e le scansiona
-con grype: il job fallisce per CVE high/critical con una patch disponibile.
+con Docker Scout: il job fallisce per CVE high/critical con una patch disponibile. Servono due secret nel repository
+GitHub (Settings > Secrets and variables > Actions): `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN`, un personal access
+token di Docker Hub in sola lettura. Senza, il workflow si ferma al login.
 
 ### Arresto e pulizia
 

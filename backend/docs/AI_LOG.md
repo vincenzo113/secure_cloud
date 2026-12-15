@@ -43,7 +43,7 @@ Le correzioni chieste dal team sono riportate in `PLAN.md` §5.
 | Avvio del job nei container | sottoprocesso dell'API; container separato | container `retrain` con `RETRAIN_LAUNCHER=none`, in WP3 Job Kubernetes (D22) |
 | Model store | modello dentro l'immagine; volume condiviso | volume `models`, in sola lettura per l'API; l'integrità resta affidata a `MODEL_SHA256` (D22) |
 | Server del frontend | `python dev_server.py`; NGINX unprivileged | NGINX: server di produzione, immagine piccola, stessa tecnologia dell'Ingress di WP3 (D24) |
-| Scansione in CI | Docker Scout (richiede login Docker Hub); grype | grype in CI, Docker Scout in locale per la relazione (D25) |
+| Scansione in CI | Docker Scout (richiede login Docker Hub); grype | Docker Scout sia in CI sia in locale, con secret Docker Hub nel repository; inizialmente in CI c'era grype (D25) |
 | Supporto ARM64 | builder `docker-container` dedicato; cross-compilazione; builder predefinito con image store containerd | `docker buildx bake` per amd64 + arm64 con emulazione QEMU, Dockerfile invariati (D26) |
 
 **Cosa ha verificato il team**: il piano e lo schema dei database prima dell'implementazione, le correzioni su
