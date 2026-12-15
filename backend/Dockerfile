@@ -34,6 +34,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # pip is not needed at runtime (and is a frequent source of CVEs); unprivileged user with a fixed uid/gid;
 # /models is the mount point of the model store (owned by the app user, so a new named volume inherits it)
+# security updates of the OS packages: the base image tag lags behind the Debian security archive (openssl,
+# glibc: fixable HIGH CVEs in reports/scout/before). Rebuild with --pull --no-cache to pick up new fixes.
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/log/apt /var/log/dpkg.log
+
 RUN python -m pip uninstall -y pip \
  && groupadd --gid 10001 app \
  && useradd --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin app \

@@ -86,7 +86,7 @@ services:
     image: secure-cloud/frontend:${TAG:-0.1.0}
     ports:
       - "127.0.0.1:8080:8080"              # the only entry point from the host
-    tmpfs: ["/tmp:size=16m,mode=1777"]   # pid file and temp files of nginx-unprivileged
+    tmpfs: ["/tmp:size=16m,mode=1777"]   # pid file and temp files of NGINX (frontend/nginx/nginx.conf)
     networks: [public, app]
     depends_on:
       api:

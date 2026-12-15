@@ -1,8 +1,8 @@
 # Frontend – DARWIN Alzheimer classifier
 
 Single-page app statica (HTML + CSS + JavaScript ES modules), **senza dipendenze e senza build step**: l'immagine
-del container ([`Dockerfile`](Dockerfile)) è `nginx-unprivileged` con questi file copiati dentro e la
-configurazione di [`nginx/`](nginx/) (header di sicurezza e proxy di `/api` verso il servizio `api`). Avvio con
+del container ([`Dockerfile`](Dockerfile)) è `alpine:3.25` + il pacchetto `nginx` di Alpine (utente non root, porta 8080) con questi
+file copiati dentro e la configurazione di [`nginx/`](nginx/) (`nginx.conf` principale, header di sicurezza e proxy di `/api` verso il servizio `api`). Avvio con
 Docker Compose: `backend/docs/RUNBOOK.md` §11.
 
 ## Struttura

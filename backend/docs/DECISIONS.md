@@ -319,7 +319,7 @@ come richiesto dal report per ogni WP.
 ## D26. Immagini multi-architettura (amd64 + arm64) *(AI)*
 - **Decisione**: le tre immagini si costruiscono per `linux/amd64` e `linux/arm64` con `docker buildx bake`
   (`docker-bake.hcl`), producendo un manifest unico per tag: Docker e Kubernetes scaricano l'architettura del nodo.
-  I Dockerfile non cambiano: le immagini base (`python:3.12-slim-trixie`, `nginx-unprivileged`, `postgres:17-alpine`)
+  I Dockerfile non cambiano: le immagini base (`python:3.12-slim-trixie`, `alpine:3.25`, `postgres:17-alpine`)
   sono già multi-architettura e tutte le dipendenze Python hanno wheel `manylinux aarch64`, quindi con
   `--only-binary=:all:` non si compila nulla neanche in emulazione.
 - **Alternative**: un builder `docker-container` dedicato (serviva con il vecchio image store: le immagini
@@ -359,9 +359,10 @@ come richiesto dal report per ogni WP.
   `postgres`.
 
 ## D24. Frontend servito da NGINX *(AI)*
-- **Decisione**: `nginxinc/nginx-unprivileged` (Alpine, uid 101, porta 8080) con i file statici copiati e una
-  configurazione propria (`frontend/nginx/`). Il comando di avvio (`nginx -g "daemon off;"`) è quello dell'immagine
-  base, riscritto esplicitamente nel Dockerfile.
+- **Decisione**: `alpine:3.25` + pacchetto `nginx` di Alpine (utente `nginx`, uid 100, porta 8080) con i file
+  statici copiati e una configurazione propria (`frontend/nginx/`, compreso `nginx.conf`: pid e file temporanei in
+  `/tmp`, log su stdout/stderr, come `nginx-unprivileged`). Avvio `nginx -e stderr -g "daemon off;"`, PID 1.
+  Inizialmente era `nginxinc/nginx-unprivileged`, sostituita per le CVE (D27).
 - **Alternativa**: `python:3.12-slim` + `CMD ["python", "dev_server.py"]`, scartata: `http.server` è sconsigliato in
   produzione (nessun limite su body e timeout, risposta del backend letta tutta in memoria), e l'immagine
   conterrebbe un interprete Python intero solo per servire file statici, con più CVE.
@@ -380,6 +381,22 @@ come richiesto dal report per ogni WP.
   `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN` (personal access token in sola lettura).
 - **Multi-architettura**: le CVE dei pacchetti del sistema operativo possono differire tra amd64 e arm64, quindi la
   CI scansiona entrambe le piattaforme di ogni immagine.
+
+## D27. Correzione delle CVE della scansione iniziale *(AI)*
+- **Punto di partenza**: `reports/scout/before/`. Tutte le CVE high/critical con fix sono nei pacchetti del sistema
+  operativo, nessuna nelle dipendenze Python: `api` e `retrain` 0C/5H (openssl 3.5.9, glibc deb13u5), `frontend`
+  14C/38H (curl, nginx, zlib, brotli e libxslt in CISA KEV, openssl, expat, libxml2, musl, busybox).
+- **Immagini Python**: `apt-get upgrade` nello stadio runtime, con le liste apt rimosse nello stesso layer. Il tag
+  `python:3.12-slim-trixie` era già il più recente, ma esce in ritardo rispetto all'archivio di sicurezza Debian
+  (openssl 3.5.10-1~deb13u1, glibc 2.41-12+deb13u6). **Alternativa** suggerita da Scout: `python:alpine`
+  (Python 3.15, musl), scartata: cambia runtime e libc sotto scikit-learn/numpy.
+- **Frontend**: tutti i tag di `nginx-unprivileged` (anche `-slim` e mainline) sono su Alpine 3.24, dove musl e
+  busybox non hanno ancora il pacchetto corretto, e la variante completa porta curl, libxslt, libxml2, expat e
+  brotli solo per moduli NGINX non usati. Base `alpine:3.25` + `apk upgrade` + `nginx`: 18 pacchetti, tutti alla
+  versione corretta.
+- **Manutenzione**: le correzioni entrano solo ricostruendo (`--pull --no-cache`); la CI (grype settimanale) segnala
+  quando serve. Prima della scansione finale le basi vanno fissate per digest e i report rigenerati in
+  `reports/scout/after/`.
 - **Triage**: pacchetto del sistema operativo → immagine base aggiornata o più piccola; pacchetto Python →
   aggiornamento in `requirements*.txt` e nuova esecuzione di test e simulatore; nessuna patch → rischio accettato
   e motivato, valutando se il codice vulnerabile è raggiungibile (per esempio `retrain` non è esposta e non ha

@@ -1,0 +1,26 @@
+﻿
+
+ Target   Ôöé  local://secure-cloud/frontend:0.1.0  
+   digest Ôöé  b5ba3cc5bf1a                         
+
+## Recommended fixes
+
+  Base image is  :1.30-alpine 
+
+ Digest          Ôöé     
+ Vulnerabilities Ôöé     
+ Size            Ôöé 0 B 
+ Packages        Ôöé 0   
+
+
+Refresh base image
+  Rebuild the image using a newer base image version. Updating this may result in breaking changes.
+
+  v This image version is up to date.
+
+
+Change base image
+  The list displays new recommended tags in descending order, where the top results are rated as most suitable.
+
+  v There are no tag recommendations at this time.
+

@@ -1,0 +1,24 @@
+﻿
+
+ Target     Ôöé  local://secure-cloud/frontend:0.1.0      Ôöé   14C    38H    24M     5L  
+   digest   Ôöé  b5ba3cc5bf1a                             Ôöé                             
+ Base image Ôöé  nginxinc/nginx-unprivileged:1.30-alpine  Ôöé   14C    38H    24M     5L  
+
+Policy status  FAILED  (3/7 policies met)
+Health score  D  (33%)
+
+ Status Ôöé                     Policy                     Ôöé           Results           
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö╝ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö╝ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+ v      Ôöé Default non-root user                          Ôöé                             
+ !      Ôöé Copyleft licensed packages found               Ôöé    35 packages              
+ !      Ôöé Fixable critical or high vulnerabilities found Ôöé   14C    38H     0M     0L  
+ !      Ôöé High-profile vulnerabilities found             Ôöé    1C     1H     0M     0L  
+ v      Ôöé No outdated base images                        Ôöé                             
+ v      Ôöé No unapproved base images                      Ôöé    0 deviations             
+ !      Ôöé Required supply chain attestations missing     Ôöé    2 deviations             
+
+What's next:
+    View policy violations ÔåÆ docker scout policy local://secure-cloud/frontend:0.1.0
+    View vulnerabilities ÔåÆ docker scout cves local://secure-cloud/frontend:0.1.0
+    Compare with the latest in the registry ÔåÆ docker scout compare --to-latest local://secure-cloud/frontend:0.1.0
+

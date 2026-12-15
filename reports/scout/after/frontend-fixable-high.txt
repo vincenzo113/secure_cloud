@@ -1,0 +1,18 @@
+﻿
+
+## Overview
+
+                   Ôöé            Analyzed Image             
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö╝ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+ Target            Ôöé  local://secure-cloud/frontend:0.1.1  
+   digest          Ôöé  cb2eb305f76d                         
+   platform        Ôöé linux/amd64                           
+   vulnerabilities Ôöé    0C     0H     0M     0L            
+   size            Ôöé 5.0 MB                                
+   packages        Ôöé 22                                    
+
+
+## Packages and Vulnerabilities
+
+  No vulnerable packages detected
+

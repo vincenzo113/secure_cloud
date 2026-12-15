@@ -1,0 +1,325 @@
+﻿
+
+## Overview
+
+                   Ôöé                   Analyzed Image                   
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö╝ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+ Target            Ôöé  local://secure-cloud/frontend:0.1.0               
+   digest          Ôöé  b5ba3cc5bf1a                                      
+   platform        Ôöé linux/amd64                                        
+   provenance      Ôöé https://github.com/nginx/docker-nginx-unprivileged 
+                   Ôöé  https://github.com/nginx/docker-nginx-unprivileged/blob/bb7393196554e11f7ba95452856d8b5faff217bf          
+   vulnerabilities Ôöé   14C    38H     0M     0L                         
+   size            Ôöé 26 MB                                              
+   packages        Ôöé 86                                                 
+
+
+## Packages and Vulnerabilities
+
+   7C    17H     0M     0L  curl 8.22.0-r0
+pkg:apk/alpine/curl@8.22.0-r0?os_name=alpine&os_version=3.24
+
+    x CRITICAL CVE-2026-94265
+      https://scout.docker.com/v/CVE-2026-94265?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x CRITICAL CVE-2026-92388
+      https://scout.docker.com/v/CVE-2026-92388?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x CRITICAL CVE-2026-87866
+      https://scout.docker.com/v/CVE-2026-87866?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x CRITICAL CVE-2026-87861
+      https://scout.docker.com/v/CVE-2026-87861?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x CRITICAL CVE-2026-86414
+      https://scout.docker.com/v/CVE-2026-86414?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x CRITICAL CVE-2026-86413
+      https://scout.docker.com/v/CVE-2026-86413?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x CRITICAL CVE-2026-86411
+      https://scout.docker.com/v/CVE-2026-86411?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-92392
+      https://scout.docker.com/v/CVE-2026-92392?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-92389
+      https://scout.docker.com/v/CVE-2026-92389?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-92387
+      https://scout.docker.com/v/CVE-2026-92387?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-92386
+      https://scout.docker.com/v/CVE-2026-92386?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-87864
+      https://scout.docker.com/v/CVE-2026-87864?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-87863
+      https://scout.docker.com/v/CVE-2026-87863?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-87862
+      https://scout.docker.com/v/CVE-2026-87862?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-86412
+      https://scout.docker.com/v/CVE-2026-86412?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-86410
+      https://scout.docker.com/v/CVE-2026-86410?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-86409
+      https://scout.docker.com/v/CVE-2026-86409?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-107929
+      https://scout.docker.com/v/CVE-2026-107929?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-107928
+      https://scout.docker.com/v/CVE-2026-107928?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-94266
+      https://scout.docker.com/v/CVE-2026-94266?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-92391
+      https://scout.docker.com/v/CVE-2026-92391?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-92390
+      https://scout.docker.com/v/CVE-2026-92390?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-86415
+      https://scout.docker.com/v/CVE-2026-86415?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+    x HIGH CVE-2026-87865
+      https://scout.docker.com/v/CVE-2026-87865?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0
+      Affected range : <8.23.0-r0 
+      Fixed version  : 8.23.0-r0  
+    
+
+   5C     1H     0M     0L  nginx 1.30.6-r1
+pkg:apk/alpine/nginx@1.30.6-r1?os_name=alpine&os_version=3.24
+
+    x CRITICAL CVE-2026-123634
+      https://scout.docker.com/v/CVE-2026-123634?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0
+      Affected range : <1.30.7-r0 
+      Fixed version  : 1.30.7-r0  
+    
+    x CRITICAL CVE-2026-123633
+      https://scout.docker.com/v/CVE-2026-123633?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0
+      Affected range : <1.30.7-r0 
+      Fixed version  : 1.30.7-r0  
+    
+    x CRITICAL CVE-2026-123007
+      https://scout.docker.com/v/CVE-2026-123007?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0
+      Affected range : <1.30.7-r0 
+      Fixed version  : 1.30.7-r0  
+    
+    x CRITICAL CVE-2026-121810
+      https://scout.docker.com/v/CVE-2026-121810?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0
+      Affected range : <1.30.7-r0 
+      Fixed version  : 1.30.7-r0  
+    
+    x CRITICAL CVE-2026-113425
+      https://scout.docker.com/v/CVE-2026-113425?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0
+      Affected range : <1.30.7-r0 
+      Fixed version  : 1.30.7-r0  
+    
+    x HIGH CVE-2026-118899
+      https://scout.docker.com/v/CVE-2026-118899?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0
+      Affected range : <1.30.7-r0 
+      Fixed version  : 1.30.7-r0  
+    
+
+   1C     1H     0M     0L  zlib 1.3.2-r0
+pkg:apk/alpine/zlib@1.3.2-r0?os_name=alpine&os_version=3.24
+
+    x CRITICAL CVE-2026-4738
+      https://scout.docker.com/v/CVE-2026-4738?s=alpine&n=zlib&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.4-r0
+      Affected range : <1.4-r0 
+      Fixed version  : 1.4-r0  
+    
+    x HIGH CVE-2026-85091
+      https://scout.docker.com/v/CVE-2026-85091?s=alpine&n=zlib&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.3.2-r1
+      Affected range : <1.3.2-r1 
+      Fixed version  : 1.3.2-r1  
+    
+
+   1C     0H     0M     0L  brotli 1.2.0-r1
+pkg:apk/alpine/brotli@1.2.0-r1?os_name=alpine&os_version=3.24
+
+    x CRITICAL CVE-2026-111497  CISA KEV 
+      https://scout.docker.com/v/CVE-2026-111497?s=alpine&n=brotli&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.2.1-r0
+      Affected range : <1.2.1-r0 
+      Fixed version  : 1.2.1-r0  
+    
+
+   0C     9H     0M     0L  openssl 3.5.9-r0
+pkg:apk/alpine/openssl@3.5.9-r0?os_name=alpine&os_version=3.24
+
+    x HIGH CVE-2026-95691
+      https://scout.docker.com/v/CVE-2026-95691?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r1
+      Affected range : <3.5.9-r1 
+      Fixed version  : 3.5.9-r1  
+    
+    x HIGH CVE-2026-107493
+      https://scout.docker.com/v/CVE-2026-107493?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r2
+      Affected range : <3.5.9-r2 
+      Fixed version  : 3.5.9-r2  
+    
+    x HIGH CVE-2026-95692
+      https://scout.docker.com/v/CVE-2026-95692?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r1
+      Affected range : <3.5.9-r1 
+      Fixed version  : 3.5.9-r1  
+    
+    x HIGH CVE-2026-88823
+      https://scout.docker.com/v/CVE-2026-88823?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r1
+      Affected range : <3.5.9-r1 
+      Fixed version  : 3.5.9-r1  
+    
+    x HIGH CVE-2026-84786
+      https://scout.docker.com/v/CVE-2026-84786?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.10-r0
+      Affected range : <3.5.10-r0 
+      Fixed version  : 3.5.10-r0  
+    
+    x HIGH CVE-2026-124709
+      https://scout.docker.com/v/CVE-2026-124709?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r2
+      Affected range : <3.5.9-r2 
+      Fixed version  : 3.5.9-r2  
+    
+    x HIGH CVE-2026-121482
+      https://scout.docker.com/v/CVE-2026-121482?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.10-r0
+      Affected range : <3.5.10-r0 
+      Fixed version  : 3.5.10-r0  
+    
+    x HIGH CVE-2026-107496
+      https://scout.docker.com/v/CVE-2026-107496?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r1
+      Affected range : <3.5.9-r1 
+      Fixed version  : 3.5.9-r1  
+    
+    x HIGH CVE-2026-107494
+      https://scout.docker.com/v/CVE-2026-107494?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.10-r0
+      Affected range : <3.5.10-r0 
+      Fixed version  : 3.5.10-r0  
+    
+
+   0C     4H     0M     0L  expat 2.9.0-r0
+pkg:apk/alpine/expat@2.9.0-r0?os_name=alpine&os_version=3.24
+
+    x HIGH CVE-2026-115506
+      https://scout.docker.com/v/CVE-2026-115506?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.10.0-r0
+      Affected range : <2.10.0-r0 
+      Fixed version  : 2.10.0-r0  
+    
+    x HIGH CVE-2026-118370
+      https://scout.docker.com/v/CVE-2026-118370?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.10.0-r0
+      Affected range : <2.10.0-r0 
+      Fixed version  : 2.10.0-r0  
+    
+    x HIGH CVE-2026-117610
+      https://scout.docker.com/v/CVE-2026-117610?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.10.0-r0
+      Affected range : <2.10.0-r0 
+      Fixed version  : 2.10.0-r0  
+    
+    x HIGH CVE-2026-113351
+      https://scout.docker.com/v/CVE-2026-113351?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.10.0-r0
+      Affected range : <2.10.0-r0 
+      Fixed version  : 2.10.0-r0  
+    
+
+   0C     3H     0M     0L  libxslt 1.1.43-r3
+pkg:apk/alpine/libxslt@1.1.43-r3?os_name=alpine&os_version=3.24
+
+    x HIGH CVE-2026-9947
+      https://scout.docker.com/v/CVE-2026-9947?s=alpine&n=libxslt&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.1.43-r4
+      Affected range : <1.1.43-r4 
+      Fixed version  : 1.1.43-r4  
+    
+    x HIGH CVE-2026-87636
+      https://scout.docker.com/v/CVE-2026-87636?s=alpine&n=libxslt&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.1.43-r4
+      Affected range : <1.1.43-r4 
+      Fixed version  : 1.1.43-r4  
+    
+    x HIGH CVE-2026-125350  CISA KEV 
+      https://scout.docker.com/v/CVE-2026-125350?s=alpine&n=libxslt&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.1.43-r4
+      Affected range : <1.1.43-r4 
+      Fixed version  : 1.1.43-r4  
+    
+
+   0C     1H     0M     0L  libxml2 2.13.9-r2
+pkg:apk/alpine/libxml2@2.13.9-r2?os_name=alpine&os_version=3.24
+
+    x HIGH CVE-2026-86140
+      https://scout.docker.com/v/CVE-2026-86140?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r4
+      Affected range : <2.13.9-r4 
+      Fixed version  : 2.13.9-r4  
+    
+
+   0C     1H     0M     0L  musl 1.2.6-r2
+pkg:apk/alpine/musl@1.2.6-r2?os_name=alpine&os_version=3.24
+
+    x HIGH CVE-2026-107891
+      https://scout.docker.com/v/CVE-2026-107891?s=alpine&n=musl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.2.6-r6
+      Affected range : <1.2.6-r6 
+      Fixed version  : 1.2.6-r6  
+    
+
+   0C     1H     0M     0L  busybox 1.37.0-r31
+pkg:apk/alpine/busybox@1.37.0-r31?os_name=alpine&os_version=3.24
+
+    x HIGH CVE-2026-140044
+      https://scout.docker.com/v/CVE-2026-140044?s=alpine&n=busybox&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.38.0-r9
+      Affected range : <1.38.0-r9 
+      Fixed version  : 1.38.0-r9  
+    
+
+
+52 vulnerabilities found in 10 packages
+  CRITICAL  14 
+  HIGH      38 
+  MEDIUM    0  
+  LOW       0  
+

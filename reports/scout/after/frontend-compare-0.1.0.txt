@@ -1,0 +1,362 @@
+﻿  
+  
+  ## Overview
+  
+                     Ôöé            Analyzed Image             Ôöé                  Comparison Image                  
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö╝ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö╝ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+   Target            Ôöé  local://secure-cloud/frontend:0.1.1  Ôöé  local://secure-cloud/frontend:0.1.0               
+     digest          Ôöé  cb2eb305f76d                         Ôöé  b5ba3cc5bf1a                                      
+     tag             Ôöé  0.1.1                                Ôöé  0.1.0                                             
+     platform        Ôöé linux/amd64                           Ôöé linux/amd64                                        
+     provenance      Ôöé                                       Ôöé https://github.com/nginx/docker-nginx-unprivileged 
+                     Ôöé                                       Ôöé  bb7393196554e11f7ba95452856d8b5faff217bf          
+     vulnerabilities Ôöé    0C     0H     0M     0L            Ôöé   14C    38H    24M     5L                         
+                     Ôöé   -14    -38    -24     -5            Ôöé                                                    
+     size            Ôöé 5.0 MB (-21 MB)                       Ôöé 26 MB                                              
+     packages        Ôöé 22 (-64)                              Ôöé 86                                                 
+                     Ôöé                                       Ôöé                                                    
+   Base image        Ôöé  alpine:3                             Ôöé  nginxinc/nginx-unprivileged:1.30-alpine           
+     tags            Ôöé also known as                         Ôöé also known as                                      
+                     Ôöé   ÔÇó 3.25                              Ôöé                                                    
+                     Ôöé   ÔÇó 3.25.0                            Ôöé                                                    
+                     Ôöé   ÔÇó latest                            Ôöé                                                    
+     vulnerabilities Ôöé    0C     0H     0M     0L            Ôöé   14C    38H    24M     5L                         
+  
+  
+  ## Environment Variables
+  
+  
+    - DYNPKG_RELEASE=1
+    - NGINX_VERSION=1.30.6
+    - NJS_RELEASE=1
+    - NJS_VERSION=1.0.2
+      PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    - PKG_RELEASE=1
+  
+  
+  
+  ## Labels
+  
+  
+      com.docker.compose.project=secure-cloud
+      com.docker.compose.service=frontend
+      com.docker.compose.version=5.8.1
+    - maintainer=NGINX Docker Maintainers <docker-maint@nginx.com>
+    - org.opencontainers.image.created=2026-10-19T01:52:08.083Z
+      org.opencontainers.image.description=DARWIN Alzheimer classifier - web frontend
+    - org.opencontainers.image.licenses=Apache-2.0
+    - org.opencontainers.image.revision=bb7393196554e11f7ba95452856d8b5faff217bf
+    - org.opencontainers.image.source=https://github.com/nginx/docker-nginx-unprivileged
+      org.opencontainers.image.title=secure-cloud-frontend
+    - org.opencontainers.image.url=https://github.com/nginx/docker-nginx-unprivileged
+      org.opencontainers.image.version=0.1.0
+  
+  
+  
+  ## Config
+  
+  
+      8080/tcp=
+    - cmd=nginx -g daemon off;
+    + cmd=nginx -e stderr -g daemon off;
+    - entrypoint=/docker-entrypoint.sh
+    + entrypoint=
+      stop_signal=SIGQUIT
+    - user=101
+    + user=100:101
+      workdir=/
+  
+  
+  
+  ## Policies
+  
+  
+  3 improved, 0 worsened
+  Health score  Analyzed  B  (78%)  Comparison  D  (33%)
+  
+    Policy                                       Analyzed  Comparison  Change             
+  
+    Default non-root user                        v         v                   No Change  
+    No copyleft licenses                         ! 12      ! 35        -23     Improved   
+    No fixable critical or high vulnerabilities  v         ! 52        -52     Improved   
+    No high-profile vulnerabilities              v         ! 2         -2      Improved   
+    No outdated base images                      v         v                   No Change  
+    No unapproved base images                    v         v                   No Change  
+    Supply chain attestations                    ! 2       ! 2                 No Change  
+  
+      View policy details ÔåÆ docker scout policy secure-cloud/frontend:0.1.1
+  
+  
+  ## Packages and Vulnerabilities
+  
+  
+    -   64 packages removed  
+    ÔÄî   20 packages changed (Ôåæ 20 upgraded, Ôåô 0 downgraded)  
+         2 packages unchanged
+  
+  
+    - 81 vulnerabilities removed
+  
+  
+     Package                    Type  Version      Compared Version  
+  
+  Ôåæ  alpine-base                apk   3.25.0-r0    3.24.2-r0         
+  Ôåæ  alpine-baselayout          apk   3.8.0-r0     3.7.2-r1          
+  Ôåæ  alpine-baselayout-data     apk   3.8.0-r0     3.7.2-r1          
+     alpine-keys                apk   2.6-r0       2.6-r0            
+  Ôåæ  alpine-release             apk   3.25.0-r0    3.24.2-r0         
+  -  aom                        apk                3.14.1-r0         
+  -  aom-libs                   apk                3.14.1-r0         
+  Ôåæ  apk-tools                  apk   3.0.12-r0    3.0.8-r0          
+  -  brotli                     apk                1.2.0-r1          
+     ÔööÔöÇ  -  CRITICAL     CVE-2026-111497 [https://scout.docker.com/v/CVE-2026-111497?s=alpine&n=brotli&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.2.1-r0]    
+                         9.2    
+  
+  -  brotli-libs                apk                1.2.0-r1          
+  Ôåæ  busybox                    apk   1.38.0-r9    1.37.0-r31        
+     ÔööÔöÇ  -  HIGH         CVE-2026-140044 [https://scout.docker.com/v/CVE-2026-140044?s=alpine&n=busybox&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.38.0-r9]  
+                         8.7    
+  
+  Ôåæ  busybox-binsh              apk   1.38.0-r9    1.37.0-r31        
+  -  bzip2                      apk                1.0.8-r6          
+  -  c-ares                     apk                1.34.8-r0         
+  Ôåæ  ca-certificates            apk   20261020-r0  20260909-r0       
+  Ôåæ  ca-certificates-bundle     apk   20261020-r0  20260909-r0       
+  -  curl                       apk                8.22.0-r0         
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-94265  [https://scout.docker.com/v/CVE-2026-94265?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   9.1    
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-92388  [https://scout.docker.com/v/CVE-2026-92388?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   9.1    
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-87866  [https://scout.docker.com/v/CVE-2026-87866?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   9.1    
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-87861  [https://scout.docker.com/v/CVE-2026-87861?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   9.1    
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-86414  [https://scout.docker.com/v/CVE-2026-86414?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   9.1    
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-86413  [https://scout.docker.com/v/CVE-2026-86413?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   9.1    
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-86411  [https://scout.docker.com/v/CVE-2026-86411?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   9.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-92392  [https://scout.docker.com/v/CVE-2026-92392?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-92389  [https://scout.docker.com/v/CVE-2026-92389?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-92387  [https://scout.docker.com/v/CVE-2026-92387?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-92386  [https://scout.docker.com/v/CVE-2026-92386?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-87864  [https://scout.docker.com/v/CVE-2026-87864?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-87863  [https://scout.docker.com/v/CVE-2026-87863?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-87862  [https://scout.docker.com/v/CVE-2026-87862?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-86412  [https://scout.docker.com/v/CVE-2026-86412?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-86410  [https://scout.docker.com/v/CVE-2026-86410?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-86409  [https://scout.docker.com/v/CVE-2026-86409?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-107929 [https://scout.docker.com/v/CVE-2026-107929?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]     
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-107928 [https://scout.docker.com/v/CVE-2026-107928?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]     
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-94266  [https://scout.docker.com/v/CVE-2026-94266?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-92391  [https://scout.docker.com/v/CVE-2026-92391?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-92390  [https://scout.docker.com/v/CVE-2026-92390?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-86415  [https://scout.docker.com/v/CVE-2026-86415?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+     Ôöé                   7.5    
+     ÔööÔöÇ  -  HIGH         CVE-2026-87865  [https://scout.docker.com/v/CVE-2026-87865?s=alpine&n=curl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C8.23.0-r0]      
+                         7.4    
+  
+  -  dav1d                      apk                1.5.3-r0          
+  -  expat                      apk                2.9.0-r0          
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-115506 [https://scout.docker.com/v/CVE-2026-115506?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.10.0-r0]    
+     Ôöé                   8.7    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-118370 [https://scout.docker.com/v/CVE-2026-118370?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.10.0-r0]    
+     Ôöé                   8.2    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-117610 [https://scout.docker.com/v/CVE-2026-117610?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.10.0-r0]    
+     Ôöé                   8.2    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-113351 [https://scout.docker.com/v/CVE-2026-113351?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.10.0-r0]    
+     Ôöé                   8.2    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-134703 [https://scout.docker.com/v/CVE-2026-134703?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.11.0-r0]    
+     Ôöé                   6.3    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-124317 [https://scout.docker.com/v/CVE-2026-124317?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.11.0-r0]    
+     Ôöé                   6.3    
+     ÔööÔöÇ  -  MEDIUM       CVE-2026-128241 [https://scout.docker.com/v/CVE-2026-128241?s=alpine&n=expat&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.11.0-r0]    
+                         4.1    
+  
+  -  fontconfig                 apk                2.17.1-r1         
+  -  freetype                   apk                2.14.3-r0         
+  -  gcc                        apk                15.2.0-r5         
+  -  gd                         apk                2.3.3-r10         
+  -  geoip                      apk                1.6.12-r6         
+  -  gettext                    apk                1.0-r0            
+  -  gettext-envsubst           apk                1.0-r0            
+  Ôåæ  libapk                     apk   3.0.12-r0    3.0.8-r0          
+  -  libavif                    apk                1.4.1-r0          
+  -  libbsd                     apk                0.12.2-r0         
+  -  libbz2                     apk                1.0.8-r6          
+  Ôåæ  libcrypto3                 apk   3.5.10-r0    3.5.9-r0          
+  -  libcurl                    apk                8.22.0-r0         
+  -  libdav1d                   apk                1.5.3-r0          
+  -  libedit                    apk                20260508.3.1-r1   
+  -  libexpat                   apk                2.9.0-r0          
+  -  libgcc                     apk                15.2.0-r5         
+  -  libgd                      apk                2.3.3-r10         
+  -  libice                     apk                1.1.2-r0          
+  -  libidn2                    apk                2.3.8-r0          
+  -  libintl                    apk                1.0-r0            
+  -  libjpeg-turbo              apk                3.1.3-r0          
+  -  libmd                      apk                1.2.0-r0          
+  -  libncursesw                apk                6.6_p20260516-r0  
+  -  libpng                     apk                1.6.59-r0         
+  -  libpsl                     apk                0.21.5-r3         
+  -  libsharpyuv                apk                1.6.0-r0          
+  -  libsm                      apk                1.2.6-r0          
+  Ôåæ  libssl3                    apk   3.5.10-r0    3.5.9-r0          
+  -  libstdc++                  apk                15.2.0-r5         
+  -  libunistring               apk                1.4.2-r0          
+  -  libuuid                    apk                2.42.3-r1         
+  -  libwebp                    apk                1.6.0-r0          
+  -  libx11                     apk                1.8.14-r0         
+  -  libxau                     apk                1.0.12-r0         
+  -  libxcb                     apk                1.17.0-r2         
+  -  libxdmcp                   apk                1.1.5-r1          
+  -  libxext                    apk                1.3.7-r0          
+  -  libxml2                    apk                2.13.9-r2         
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-86140  [https://scout.docker.com/v/CVE-2026-86140?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r4]   
+     Ôöé                   8.0    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-86143  [https://scout.docker.com/v/CVE-2026-86143?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r4]   
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-86142  [https://scout.docker.com/v/CVE-2026-86142?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r4]   
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-86139  [https://scout.docker.com/v/CVE-2026-86139?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r4]   
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-86138  [https://scout.docker.com/v/CVE-2026-86138?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r4]   
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-1757   [https://scout.docker.com/v/CVE-2026-1757?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r5]    
+     Ôöé                   6.2    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-0990   [https://scout.docker.com/v/CVE-2026-0990?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r4]    
+     Ôöé                   5.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-86144  [https://scout.docker.com/v/CVE-2026-86144?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r3]   
+     Ôöé                   5.6    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-0989   [https://scout.docker.com/v/CVE-2026-0989?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r5]    
+     Ôöé                   3.7    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-86141  [https://scout.docker.com/v/CVE-2026-86141?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r4]   
+     Ôöé                   2.9    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-86137  [https://scout.docker.com/v/CVE-2026-86137?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r4]   
+     Ôöé                   2.9    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-0992   [https://scout.docker.com/v/CVE-2026-0992?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r4]    
+     Ôöé                   2.9    
+     ÔööÔöÇ  -  LOW          CVE-2026-11979  [https://scout.docker.com/v/CVE-2026-11979?s=alpine&n=libxml2&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C2.13.9-r5]   
+                         1.8    
+  
+  -  libxpm                     apk                3.5.20-r0         
+  -  libxslt                    apk                1.1.43-r3         
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-9947   [https://scout.docker.com/v/CVE-2026-9947?s=alpine&n=libxslt&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.1.43-r4]    
+     Ôöé                   8.8    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-87636  [https://scout.docker.com/v/CVE-2026-87636?s=alpine&n=libxslt&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.1.43-r4]   
+     Ôöé                   8.8    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-125350 [https://scout.docker.com/v/CVE-2026-125350?s=alpine&n=libxslt&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.1.43-r4]  
+     Ôöé                   8.8    
+     ÔööÔöÇ  -  MEDIUM       CVE-2025-10911  [https://scout.docker.com/v/CVE-2025-10911?s=alpine&n=libxslt&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.1.43-r4]   
+                         5.5    
+  
+  -  libxt                      apk                1.3.1-r0          
+  -  libyuv                     apk                0.0.1928-r0       
+  Ôåæ  musl                       apk   1.2.6-r7     1.2.6-r2          
+     ÔööÔöÇ  -  HIGH         CVE-2026-107891 [https://scout.docker.com/v/CVE-2026-107891?s=alpine&n=musl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.2.6-r6]      
+                         8.1    
+  
+  Ôåæ  musl-utils                 apk   1.2.6-r7     1.2.6-r2          
+  -  ncurses                    apk                6.6_p20260516-r0  
+  -  ncurses-terminfo-base      apk                6.6_p20260516-r0  
+  -  nghttp2                    apk                1.70.0-r0         
+  -  nghttp2-libs               apk                1.70.0-r0         
+  Ôåæ  nginx                      apk   1.30.9-r0    1.30.6-r1         
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-123634 [https://scout.docker.com/v/CVE-2026-123634?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0]    
+     Ôöé                   9.2    
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-123633 [https://scout.docker.com/v/CVE-2026-123633?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0]    
+     Ôöé                   9.2    
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-123007 [https://scout.docker.com/v/CVE-2026-123007?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0]    
+     Ôöé                   9.2    
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-121810 [https://scout.docker.com/v/CVE-2026-121810?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0]    
+     Ôöé                   9.2    
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-113425 [https://scout.docker.com/v/CVE-2026-113425?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0]    
+     Ôöé                   9.2    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-118899 [https://scout.docker.com/v/CVE-2026-118899?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0]    
+     Ôöé                   8.7    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-141135 [https://scout.docker.com/v/CVE-2026-141135?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.9-r0]    
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-141133 [https://scout.docker.com/v/CVE-2026-141133?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.9-r0]    
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-141132 [https://scout.docker.com/v/CVE-2026-141132?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.9-r0]    
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-141128 [https://scout.docker.com/v/CVE-2026-141128?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.9-r0]    
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-137663 [https://scout.docker.com/v/CVE-2026-137663?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.9-r0]    
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-132779 [https://scout.docker.com/v/CVE-2026-132779?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.8-r0]    
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-125283 [https://scout.docker.com/v/CVE-2026-125283?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0]    
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-123640 [https://scout.docker.com/v/CVE-2026-123640?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0]    
+     Ôöé                   6.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-120967 [https://scout.docker.com/v/CVE-2026-120967?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.7-r0]    
+     Ôöé                   6.3    
+     ÔööÔöÇ  -  MEDIUM       CVE-2026-141138 [https://scout.docker.com/v/CVE-2026-141138?s=alpine&n=nginx&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.30.9-r0]    
+                         4.8    
+  
+  -  nginx-module-geoip         apk                1.30.6-r1         
+  -  nginx-module-image-filter  apk                1.30.6-r1         
+  -  nginx-module-njs           apk                1.30.6.1.0.2-r1   
+  -  nginx-module-xslt          apk                1.30.6-r1         
+  Ôåæ  openssl                    apk   3.5.10-r0    3.5.9-r0          
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-95691  [https://scout.docker.com/v/CVE-2026-95691?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r1]    
+     Ôöé                   8.1    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-107493 [https://scout.docker.com/v/CVE-2026-107493?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r2]   
+     Ôöé                   7.7    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-95692  [https://scout.docker.com/v/CVE-2026-95692?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r1]    
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-88823  [https://scout.docker.com/v/CVE-2026-88823?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r1]    
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-84786  [https://scout.docker.com/v/CVE-2026-84786?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.10-r0]   
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-124709 [https://scout.docker.com/v/CVE-2026-124709?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r2]   
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-121482 [https://scout.docker.com/v/CVE-2026-121482?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.10-r0]  
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-107496 [https://scout.docker.com/v/CVE-2026-107496?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r1]   
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-107494 [https://scout.docker.com/v/CVE-2026-107494?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.10-r0]  
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-88822  [https://scout.docker.com/v/CVE-2026-88822?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.9-r1]    
+     Ôöé                   6.5    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-84785  [https://scout.docker.com/v/CVE-2026-84785?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.10-r0]   
+     Ôöé                   6.5    
+     ÔööÔöÇ  -  MEDIUM       CVE-2026-120666 [https://scout.docker.com/v/CVE-2026-120666?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C3.5.10-r0]  
+                         6.5    
+  
+  Ôåæ  pax-utils                  apk   1.3.11-r0    1.3.9-r1          
+     pcre2                      apk   10.49-r0     10.49-r0          
+  Ôåæ  scanelf                    apk   1.3.11-r0    1.3.9-r1          
+  Ôåæ  ssl_client                 apk   1.38.0-r9    1.37.0-r31        
+  -  tiff                       apk                4.7.2-r0          
+  -  tzdata                     apk                2026e-r0          
+  -  util-linux                 apk                2.42.3-r1         
+  -  xz                         apk                5.8.4-r0          
+  -  xz-libs                    apk                5.8.4-r0          
+  Ôåæ  zlib                       apk   1.4-r0       1.3.2-r0          
+     Ôö£ÔöÇ  -  CRITICAL     CVE-2026-4738   [https://scout.docker.com/v/CVE-2026-4738?s=alpine&n=zlib&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.4-r0]          
+     Ôöé                   9.4    
+     ÔööÔöÇ  -  HIGH         CVE-2026-85091  [https://scout.docker.com/v/CVE-2026-85091?s=alpine&n=zlib&ns=alpine&t=apk&osn=alpine&osv=3.24&vr=%3C1.3.2-r1]       
+                         8.3    
+  
+  -  zstd                       apk                1.5.7-r2          
+  -  zstd-libs                  apk                1.5.7-r2          
+  
+  

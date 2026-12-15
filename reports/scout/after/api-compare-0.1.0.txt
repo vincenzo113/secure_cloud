@@ -1,0 +1,300 @@
+﻿  
+  
+  ## Overview
+  
+                     Ôöé          Analyzed Image          Ôöé         Comparison Image         
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö╝ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔö╝ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+   Target            Ôöé  local://secure-cloud/api:0.1.1  Ôöé  local://secure-cloud/api:0.1.0  
+     digest          Ôöé  cac8eb761b2f                    Ôöé  c186841c3005                    
+     tag             Ôöé  0.1.1                           Ôöé  0.1.0                           
+     platform        Ôöé linux/amd64                      Ôöé linux/amd64                      
+     vulnerabilities Ôöé    0C     1H     1M    27L       Ôöé    0C     6H     6M    40L       
+                     Ôöé           -5     -5    -13       Ôöé                                  
+     size            Ôöé 100 MB (+11 MB)                  Ôöé 89 MB                            
+     packages        Ôöé 156                              Ôöé 156                              
+                     Ôöé                                  Ôöé                                  
+   Base image        Ôöé  python:3.12-slim                Ôöé  python:3.12-slim                
+     tags            Ôöé also known as                    Ôöé also known as                    
+                     Ôöé   ÔÇó 3.12-slim-trixie             Ôöé   ÔÇó 3.12-slim-trixie             
+                     Ôöé   ÔÇó 3.12.16-slim                 Ôöé   ÔÇó 3.12.16-slim                 
+                     Ôöé   ÔÇó 3.12.16-slim-trixie          Ôöé   ÔÇó 3.12.16-slim-trixie          
+     vulnerabilities Ôöé    0C     6H    11M    41L       Ôöé    0C     6H    11M    41L       
+  
+  
+  ## Environment Variables
+  
+  
+      APP_ENV=production
+      GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305
+      HOST=0.0.0.0
+      LANG=C.UTF-8
+      MODEL_STORE_DIR=/models
+      PATH=/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      PORT=8000
+      PYTHONDONTWRITEBYTECODE=1
+      PYTHONUNBUFFERED=1
+      PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c
+      PYTHON_VERSION=3.12.16
+      RETRAIN_LAUNCHER=none
+      WORKERS=2
+  
+  
+  
+  ## Labels
+  
+  
+      com.docker.compose.project=secure-cloud
+      com.docker.compose.service=api
+      com.docker.compose.version=5.8.1
+      org.opencontainers.image.description=DARWIN Alzheimer classifier - REST API
+      org.opencontainers.image.title=secure-cloud-api
+      org.opencontainers.image.version=0.1.0
+  
+  
+  
+  ## Config
+  
+  
+      8000/tcp=
+      cmd=python -m app
+      user=10001:10001
+      workdir=/app/backend
+  
+  
+  
+  ## Policies
+  
+  
+  1 improved, 0 worsened
+  Health score  Analyzed  B  (78%)  Comparison  C  (56%)
+  
+    Policy                                       Analyzed  Comparison  Change             
+  
+    Default non-root user                        v         v                   No Change  
+    No copyleft licenses                         ! 362     ! 362               No Change  
+    No fixable critical or high vulnerabilities  v         ! 5         -5      Improved   
+    No high-profile vulnerabilities              v         v                   No Change  
+    No outdated base images                      v         v                   No Change  
+    No unapproved base images                    v         v                   No Change  
+    Supply chain attestations                    ! 2       ! 2                 No Change  
+  
+      View policy details ÔåÆ docker scout policy secure-cloud/api:0.1.1
+  
+  
+  ## Packages and Vulnerabilities
+  
+  
+    ÔÄî   12 packages changed (Ôåæ 12 upgraded, Ôåô 0 downgraded)  
+       144 packages unchanged
+  
+  
+    - 23 vulnerabilities removed
+  
+  
+     Package                  Type     Version                            Compared Version                   
+  
+     acl                      deb      2.3.2-2                            2.3.2-2                            
+     adduser                  deb      3.152                              3.152                              
+     alembic                  pypi     1.20.1                             1.20.1                             
+     annotated-doc            pypi     0.0.7                              0.0.7                              
+     annotated-types          pypi     0.8.0                              0.8.0                              
+     anyio                    pypi     4.16.0                             4.16.0                             
+     apt                      deb      3.0.4                              3.0.4                              
+     argon2-cffi              pypi     25.1.0                             25.1.0                             
+     argon2-cffi-bindings     pypi     26.2.0                             26.2.0                             
+     asyncpg                  pypi     0.32.0                             0.32.0                             
+     attr                     deb      1:2.5.2-3                          1:2.5.2-3                          
+     audit                    deb      1:4.0.2-2+deb13u1                  1:4.0.2-2+deb13u1                  
+     base-files               deb      13.8+deb13u8                       13.8+deb13u8                       
+     base-passwd              deb      3.6.7                              3.6.7                              
+     bash                     deb      5.2.37-2+b10                       5.2.37-2+b10                       
+     bash                     generic  5.2.37                             5.2.37                             
+     bsdutils                 deb      1:2.41.5-0+deb13u1                 1:2.41.5-0+deb13u1                 
+     bzip2                    deb      1.0.8-6                            1.0.8-6                            
+     ca-certificates          deb      20250419+deb13u1                   20250419+deb13u1                   
+     cdebconf                 deb      0.280                              0.280                              
+     cffi                     pypi     2.1.1                              2.1.1                              
+     click                    pypi     8.5.1                              8.5.1                              
+     coreutils                deb      9.7-3                              9.7-3                              
+     cryptography             pypi     50.0.2                             50.0.2                             
+     dash                     deb      0.5.12-12                          0.5.12-12                          
+     db5.3                    deb      5.3.28+dfsg2-9                     5.3.28+dfsg2-9                     
+     debconf                  deb      1.5.91                             1.5.91                             
+     debian-archive-keyring   deb      2025.1                             2025.1                             
+     debianutils              deb      5.23.2                             5.23.2                             
+     diffutils                deb      1:3.10-4                           1:3.10-4                           
+     dpkg                     deb      1.22.22                            1.22.22                            
+     fastapi                  pypi     0.165.0                            0.165.0                            
+     findutils                deb      4.10.0-3                           4.10.0-3                           
+     gcc-14                   deb      14.2.0-19                          14.2.0-19                          
+     gcc-14-base              deb      14.2.0-19                          14.2.0-19                          
+     gdbm                     deb      1.24-2                             1.24-2                             
+  Ôåæ  glibc                    deb      2.41-12+deb13u6                    2.41-12+deb13u5                    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-136270 [https://scout.docker.com/v/CVE-2026-136270?s=debian&n=glibc&ns=debian&t=deb&osn=debian&osv=13&vr=%3C2.41-12%2Bdeb13u6]           
+     Ôöé                   7.8    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-84243  [https://scout.docker.com/v/CVE-2026-84243?s=debian&n=glibc&ns=debian&t=deb&osn=debian&osv=13&vr=%3C2.41-12%2Bdeb13u6]            
+     Ôöé                   7.0    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-124024 [https://scout.docker.com/v/CVE-2026-124024?s=debian&n=glibc&ns=debian&t=deb&osn=debian&osv=13&vr=%3C2.41-12%2Bdeb13u6]           
+     Ôöé                   5.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-121758 [https://scout.docker.com/v/CVE-2026-121758?s=debian&n=glibc&ns=debian&t=deb&osn=debian&osv=13&vr=%3C2.41-12%2Bdeb13u6]           
+     Ôöé                   5.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-121757 [https://scout.docker.com/v/CVE-2026-121757?s=debian&n=glibc&ns=debian&t=deb&osn=debian&osv=13&vr=%3C2.41-12%2Bdeb13u6]           
+     Ôöé                   5.9    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-115819 [https://scout.docker.com/v/CVE-2026-115819?s=debian&n=glibc&ns=debian&t=deb&osn=debian&osv=13&vr=%3C2.41-12%2Bdeb13u6]           
+     Ôöé                   4.8    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-126765 [https://scout.docker.com/v/CVE-2026-126765?s=debian&n=glibc&ns=debian&t=deb&osn=debian&osv=13&vr=%3C2.41-12%2Bdeb13u6]           
+     Ôöé                   3.7    
+     ÔööÔöÇ  -  LOW          CVE-2026-100290 [https://scout.docker.com/v/CVE-2026-100290?s=debian&n=glibc&ns=debian&t=deb&osn=debian&osv=13&vr=%3C2.41-12%2Bdeb13u6]           
+                         3.7    
+     gmp                      deb      2:6.3.0+dfsg-3                     2:6.3.0+dfsg-3                     
+     greenlet                 pypi     3.5.6                              3.5.6                              
+     grep                     deb      3.11-4                             3.11-4                             
+     gzip                     generic  1.13                               1.13                               
+     gzip                     deb      1.13-1+deb13u1                     1.13-1+deb13u1                     
+     h11                      pypi     0.16.0                             0.16.0                             
+     hostname                 deb      3.25                               3.25                               
+     httptools                pypi     0.9.0                              0.9.0                              
+     idna                     pypi     3.20                               3.20                               
+     init-system-helpers      deb      1.69~deb13u1                       1.69~deb13u1                       
+     libacl1                  deb      2.3.2-2+b1                         2.3.2-2+b1                         
+     libapt-pkg7.0            deb      3.0.4                              3.0.4                              
+     libattr1                 deb      1:2.5.2-3                          1:2.5.2-3                          
+     libaudit-common          deb      1:4.0.2-2+deb13u1                  1:4.0.2-2+deb13u1                  
+     libaudit1                deb      1:4.0.2-2+deb13u1                  1:4.0.2-2+deb13u1                  
+     libblkid1                deb      2.41.5-0+deb13u1                   2.41.5-0+deb13u1                   
+     libbsd                   deb      0.12.2-2                           0.12.2-2                           
+     libbsd0                  deb      0.12.2-2                           0.12.2-2                           
+     libbz2-1.0               deb      1.0.8-6                            1.0.8-6                            
+  Ôåæ  libc-bin                 deb      2.41-12+deb13u6                    2.41-12+deb13u5                    
+  Ôåæ  libc6                    deb      2.41-12+deb13u6                    2.41-12+deb13u5                    
+     libcap-ng                deb      0.8.5-4                            0.8.5-4                            
+     libcap-ng0               deb      0.8.5-4+b1                         0.8.5-4+b1                         
+     libcap2                  deb      1:2.75-10+deb13u1+b3               1:2.75-10+deb13u1+b3               
+     libcrypt1                deb      1:4.4.38-1                         1:4.4.38-1                         
+     libdb5.3t64              deb      5.3.28+dfsg2-9                     5.3.28+dfsg2-9                     
+     libdebconfclient0        deb      0.280                              0.280                              
+     libffi                   deb      3.4.8-2                            3.4.8-2                            
+     libffi8                  deb      3.4.8-2                            3.4.8-2                            
+     libgcc-s1                deb      14.2.0-19                          14.2.0-19                          
+     libgdbm6t64              deb      1.24-2                             1.24-2                             
+     libgmp10                 deb      2:6.3.0+dfsg-3                     2:6.3.0+dfsg-3                     
+     libhogweed6t64           deb      3.10.1-1                           3.10.1-1                           
+     liblastlog2-2            deb      2.41.5-0+deb13u1                   2.41.5-0+deb13u1                   
+     liblz4-1                 deb      1.10.0-4                           1.10.0-4                           
+     liblzma5                 deb      5.8.1-1+deb13u2                    5.8.1-1+deb13u2                    
+     libmd                    deb      1.1.0-2                            1.1.0-2                            
+     libmd0                   deb      1.1.0-2+b1                         1.1.0-2+b1                         
+     libmount1                deb      2.41.5-0+deb13u1                   2.41.5-0+deb13u1                   
+     libncursesw6             deb      6.5+20250216-2                     6.5+20250216-2                     
+     libnettle8t64            deb      3.10.1-1                           3.10.1-1                           
+     libpam-modules           deb      1.7.0-5                            1.7.0-5                            
+     libpam-modules-bin       deb      1.7.0-5                            1.7.0-5                            
+     libpam-runtime           deb      1.7.0-5                            1.7.0-5                            
+     libpam0g                 deb      1.7.0-5                            1.7.0-5                            
+     libpcre2-8-0             deb      10.46-1~deb13u3                    10.46-1~deb13u3                    
+     libreadline8t64          deb      8.2-6                              8.2-6                              
+     libseccomp               deb      2.6.0-2                            2.6.0-2                            
+     libseccomp2              deb      2.6.0-2                            2.6.0-2                            
+     libselinux               deb      3.8.1-1                            3.8.1-1                            
+     libselinux1              deb      3.8.1-1                            3.8.1-1                            
+     libsemanage              deb      3.8.1-1                            3.8.1-1                            
+     libsemanage-common       deb      3.8.1-1                            3.8.1-1                            
+     libsemanage2             deb      3.8.1-1                            3.8.1-1                            
+     libsepol                 deb      3.8.1-1                            3.8.1-1                            
+     libsepol2                deb      3.8.1-1                            3.8.1-1                            
+     libsmartcols1            deb      2.41.5-0+deb13u1                   2.41.5-0+deb13u1                   
+     libsqlite3-0             deb      3.46.1-7+deb13u2                   3.46.1-7+deb13u2                   
+  Ôåæ  libssl3t64               deb      3.5.10-1~deb13u1                   3.5.9-1~deb13u1                    
+     libstdc++6               deb      14.2.0-19                          14.2.0-19                          
+     libsystemd0              deb      257.13-1~deb13u1                   257.13-1~deb13u1                   
+     libtinfo6                deb      6.5+20250216-2                     6.5+20250216-2                     
+     libudev1                 deb      257.13-1~deb13u1                   257.13-1~deb13u1                   
+     libuuid1                 deb      2.41.5-0+deb13u1                   2.41.5-0+deb13u1                   
+     libxcrypt                deb      1:4.4.38-1                         1:4.4.38-1                         
+     libxxhash0               deb      0.8.3-2                            0.8.3-2                            
+  Ôåæ  libzstd                  deb      1.5.7+dfsg-1+deb13u1               1.5.7+dfsg-1                       
+     ÔööÔöÇ  -  LOW          CVE-2026-124851 [https://scout.docker.com/v/CVE-2026-124851?s=debian&n=libzstd&ns=debian&t=deb&osn=debian&osv=13&vr=%3C1.5.7%2Bdfsg-1%2Bdeb13u1]  
+                         3.7    
+  
+  Ôåæ  libzstd1                 deb      1.5.7+dfsg-1+deb13u1               1.5.7+dfsg-1                       
+     login                    deb      1:4.16.0-2+really2.41.5-0+deb13u1  1:4.16.0-2+really2.41.5-0+deb13u1  
+  Ôåæ  login.defs               deb      1:4.17.4-2+deb13u1                 1:4.17.4-2                         
+     lz4                      deb      1.10.0-4                           1.10.0-4                           
+     mako                     pypi     1.4.3                              1.4.3                              
+     markupsafe               pypi     3.0.4                              3.0.4                              
+     mawk                     deb      1.3.4.20250131-1                   1.3.4.20250131-1                   
+     mount                    deb      2.41.5-0+deb13u1                   2.41.5-0+deb13u1                   
+     ncurses                  deb      6.5+20250216-2                     6.5+20250216-2                     
+     ncurses-base             deb      6.5+20250216-2                     6.5+20250216-2                     
+     ncurses-bin              deb      6.5+20250216-2                     6.5+20250216-2                     
+     netbase                  deb      6.5                                6.5                                
+     nettle                   deb      3.10.1-1                           3.10.1-1                           
+     numpy                    pypi     2.5.5                              2.5.5                              
+  Ôåæ  openssl                  deb      3.5.10-1~deb13u1                   3.5.9-1~deb13u1                    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-107493 [https://scout.docker.com/v/CVE-2026-107493?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]        
+     Ôöé                   7.7    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-84786  [https://scout.docker.com/v/CVE-2026-84786?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]         
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  HIGH         CVE-2026-107496 [https://scout.docker.com/v/CVE-2026-107496?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]        
+     Ôöé                   7.5    
+     Ôö£ÔöÇ  -  MEDIUM       CVE-2026-120666 [https://scout.docker.com/v/CVE-2026-120666?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]        
+     Ôöé                   6.5    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-95692  [https://scout.docker.com/v/CVE-2026-95692?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]         
+     Ôöé                   0.0    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-95691  [https://scout.docker.com/v/CVE-2026-95691?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]         
+     Ôöé                   0.0    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-88823  [https://scout.docker.com/v/CVE-2026-88823?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]         
+     Ôöé                   0.0    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-88822  [https://scout.docker.com/v/CVE-2026-88822?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]         
+     Ôöé                   0.0    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-84785  [https://scout.docker.com/v/CVE-2026-84785?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]         
+     Ôöé                   0.0    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-35190  [https://scout.docker.com/v/CVE-2026-35190?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]         
+     Ôöé                   0.0    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-124709 [https://scout.docker.com/v/CVE-2026-124709?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]        
+     Ôöé                   0.0    
+     Ôö£ÔöÇ  -  LOW          CVE-2026-121482 [https://scout.docker.com/v/CVE-2026-121482?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]        
+     Ôöé                   0.0    
+     ÔööÔöÇ  -  LOW          CVE-2026-107494 [https://scout.docker.com/v/CVE-2026-107494?s=debian&n=openssl&ns=debian&t=deb&osn=debian&osv=13&vr=%3C3.5.10-1%7Edeb13u1]        
+                         0.0    
+  Ôåæ  openssl                  generic  3.5.10                             3.5.9                              
+  Ôåæ  openssl-provider-legacy  deb      3.5.10-1~deb13u1                   3.5.9-1~deb13u1                    
+     opentelemetry-api        pypi     1.45.3                             1.45.3                             
+     pam                      deb      1.7.0-5                            1.7.0-5                            
+  Ôåæ  passwd                   deb      1:4.17.4-2+deb13u1                 1:4.17.4-2                         
+     pcre2                    deb      10.46-1~deb13u3                    10.46-1~deb13u3                    
+     perl                     deb      5.40.1-6+deb13u1                   5.40.1-6+deb13u1                   
+     perl-base                deb      5.40.1-6+deb13u1                   5.40.1-6+deb13u1                   
+     pycparser                pypi     3.12                               3.12                               
+     pydantic                 pypi     2.14.4                             2.14.4                             
+     pydantic-core            pypi     2.50.5                             2.50.5                             
+     pydantic-settings        pypi     2.16.3                             2.16.3                             
+     pyjwt                    pypi     2.15.1                             2.15.1                             
+     python                   generic  3.12.16                            3.12.16                            
+     python-dotenv            pypi     1.2.4                              1.2.4                              
+     readline                 deb      8.2-6                              8.2-6                              
+     readline-common          deb      8.2-6                              8.2-6                              
+     rust-sequoia-sqv         deb      1.3.0-3                            1.3.0-3                            
+     sed                      deb      4.9-2+deb13u1                      4.9-2+deb13u1                      
+  Ôåæ  shadow                   deb      1:4.17.4-2+deb13u1                 1:4.17.4-2                         
+     ÔööÔöÇ  -  LOW          CVE-2026-135901 [https://scout.docker.com/v/CVE-2026-135901?s=debian&n=shadow&ns=debian&t=deb&osn=debian&osv=13&vr=%3C1%3A4.17.4-2%2Bdeb13u1]     
+                         0.0    
+     sqlalchemy               pypi     2.1.9                              2.1.9                              
+     sqlite3                  deb      3.46.1-7+deb13u2                   3.46.1-7+deb13u2                   
+     sqv                      deb      1.3.0-3+b2                         1.3.0-3+b2                         
+     starlette                pypi     1.10.0                             1.10.0                             
+     systemd                  deb      257.13-1~deb13u1                   257.13-1~deb13u1                   
+     sysvinit                 deb      3.14-4                             3.14-4                             
+     sysvinit-utils           deb      3.14-4                             3.14-4                             
+     tar                      deb      1.35+dfsg-3.1                      1.35+dfsg-3.1                      
+     typing-extensions        pypi     4.16.0                             4.16.0                             
+     typing-inspection        pypi     0.4.5                              0.4.5                              
+     tzdata                   deb      2026f-0+deb13u1                    2026f-0+deb13u1                    
+     util-linux               deb      2.41.5-0+deb13u1                   2.41.5-0+deb13u1                   
+     uvicorn                  pypi     0.55.0                             0.55.0                             
+     xxhash                   deb      0.8.3-2                            0.8.3-2                            
+     xz-utils                 deb      5.8.1-1+deb13u2                    5.8.1-1+deb13u2                    
+     zlib                     deb      1:1.3.dfsg+really1.3.1-1+deb13u1   1:1.3.dfsg+really1.3.1-1+deb13u1   
+     zlib1g                   deb      1:1.3.dfsg+really1.3.1-1+deb13u1   1:1.3.dfsg+really1.3.1-1+deb13u1   
+  
+  
