@@ -1,0 +1,158 @@
+# Retraining: every 5 minutes runs the job queued by the administrator (POST /api/v1/admin/models/retrain), if any.
+# The API needs no permission on the cluster to start it, and the training has its own CPU and memory.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: retrain
+  namespace: secure-cloud
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 200
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0                    # a failed training is not repeated: the administrator decides
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels: {app: retrain, db-client: "true"}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: retrain
+              image: secure-cloud/retrain
+              args: [--next]
+              envFrom:
+                - configMapRef: {name: backend-config}
+                - configMapRef: {name: active-model}
+                - secretRef: {name: retrain-secrets}       # retrain_job and log_app users only
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              resources:
+                requests: {cpu: 250m, memory: 512Mi}
+                limits: {cpu: "2", memory: 2Gi}
+              volumeMounts:
+                - {name: models, mountPath: /models}       # the only workload that writes the model store
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - {name: models, persistentVolumeClaim: {claimName: models}}
+            - {name: tmp, emptyDir: {sizeLimit: 512Mi}}
+---
+# Disaster recovery: asynchronous copy of the Credentials and Patients databases every 30 minutes, kept for one day.
+# log_db is excluded (not needed to deliver the service). The volume is on a different node from the database.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+  namespace: secure-cloud
+spec:
+  schedule: "*/30 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels: {app: db-backup, db-client: "true"}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            runAsGroup: 70
+            fsGroup: 70
+            seccompProfile: {type: RuntimeDefault}
+          affinity:
+            podAntiAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - topologyKey: kubernetes.io/hostname      # several zones: topology.kubernetes.io/zone
+                  labelSelector:
+                    matchLabels: {app: db}
+          containers:
+            - name: pg-dump
+              image: postgres:17-alpine
+              command:
+                - sh
+                - -euc
+                - |
+                  umask 077
+                  # a new pod is refused by the firewall of the database until its address is in the NetworkPolicies
+                  for i in $(seq 30); do pg_isready -q -h db && break; sleep 2; done
+                  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+                  for db in credentials_db patients_db; do
+                    pg_dump -h db -U sc_migrator -Fc -f "/backup/.$db.tmp" "$db"
+                    pg_restore --list "/backup/.$db.tmp" > /dev/null      # the archive is readable
+                    mv "/backup/.$db.tmp" "/backup/$db-$stamp.dump"
+                  done
+                  find /backup -name '*.dump' -mmin +1440 -delete
+                  ls -l /backup
+              env:
+                - name: PGPASSWORD
+                  valueFrom: {secretKeyRef: {name: migrator-secrets, key: MIGRATOR_PASSWORD}}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: 500m, memory: 256Mi}
+              volumeMounts:
+                - {name: backup, mountPath: /backup}
+          volumes:
+            - {name: backup, persistentVolumeClaim: {claimName: db-backup}}
+---
+# Nightly purge of expired tokens and old login attempts (backend/scripts/cleanup_tokens.py), outside the SLA window
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cleanup-tokens
+  namespace: secure-cloud
+spec:
+  schedule: "30 2 * * *"
+  timeZone: Europe/Rome
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels: {app: cleanup-tokens, db-client: "true"}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: cleanup
+              image: secure-cloud/api
+              command: [python, scripts/cleanup_tokens.py]
+              envFrom:
+                - configMapRef: {name: backend-config}
+                - secretRef: {name: migrator-secrets}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              resources:
+                requests: {cpu: 50m, memory: 96Mi}
+                limits: {cpu: 500m, memory: 256Mi}

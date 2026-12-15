@@ -1,0 +1,10 @@
+# NGINX Ingress Controller (F5 NGINX, open source edition): load balancer and perimeter shield, in its own namespace
+# (the DMZ of the logical architecture). Only the CRDs come from upstream, pinned to the release of the image.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://raw.githubusercontent.com/nginx/kubernetes-ingress/v5.8.2/deploy/crds.yaml
+  - namespace.yaml
+  - rbac.yaml
+  - controller.yaml
+  - network-policies.yaml

@@ -1,0 +1,50 @@
+# Restore of the disaster recovery copy: replaces credentials_db and patients_db with the most recent dump.
+# Destructive: run it only to recover from a loss of data. Procedure in k8s/README.md.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-restore
+  namespace: secure-cloud
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app: db-restore, db-client: "true"}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: pg-restore
+          image: postgres:17-alpine
+          command:
+            - sh
+            - -euc
+            - |
+              for i in $(seq 30); do pg_isready -q -h db && break; sleep 2; done
+              for db in credentials_db patients_db; do
+                dump=$(ls /backup/$db-*.dump | sort | tail -n 1)
+                echo "$db <- $dump"
+                # one transaction: either the whole database is restored or nothing changes
+                pg_restore -h db -U sc_migrator -d "$db" --clean --if-exists --single-transaction --exit-on-error "$dump"
+              done
+          env:
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: migrator-secrets, key: MIGRATOR_PASSWORD}}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          volumeMounts:
+            - {name: backup, mountPath: /backup, readOnly: true}
+      volumes:
+        - {name: backup, persistentVolumeClaim: {claimName: db-backup}}

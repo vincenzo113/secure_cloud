@@ -1,0 +1,48 @@
+# The application (trusted zone of the logical architecture). Deployed by scripts/k8s-up.ps1, or:
+#   kubectl apply -k k8s/app
+# The Secrets are not here: scripts/k8s-up.ps1 creates them from secrets/ (never versioned).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - network-policies.yaml
+  - storage.yaml
+  - postgres.yaml
+  - api.yaml
+  - frontend.yaml
+  - polling-agent.yaml
+  - cronjobs.yaml
+  - ingress.yaml
+
+images:            # new release: change the tag here and apply again (rolling update)
+  - {name: secure-cloud/api, newTag: 0.1.0}
+  - {name: secure-cloud/retrain, newTag: 0.1.0}
+  - {name: secure-cloud/frontend, newTag: 0.1.0}
+
+# The generated names end with a hash of the content: a change in a value creates a new ConfigMap and therefore a
+# rolling update, and "kubectl rollout undo" goes back to the previous ConfigMap together with the previous pods.
+configMapGenerator:
+  - name: active-model            # promotion and rollback of the model: edit the file, apply
+    namespace: secure-cloud
+    envs: [active-model.env]
+  - name: backend-config          # non-secret configuration of api, jobs and polling agent
+    namespace: secure-cloud
+    literals:
+      - APP_ENV=production
+      - LOG_LEVEL=INFO
+      - DOCS_ENABLED=false
+      - HSTS_ENABLED=true                          # the service is reached over HTTPS only
+      - DB_HOST=db
+      - DB_PORT=5432
+      - MODEL_STORE_DIR=/models
+      - RETRAIN_LAUNCHER=none                      # the API only queues the job; the CronJob "retrain" runs it
+      - WORKERS=1                                  # scaling adds pods, not workers
+      - KEEPALIVE_TIMEOUT_S=75                     # longer than the 60 s of NGINX: it must be NGINX to close
+      - DB_POOL_SIZE=5                             # (5+3) x 9 pods (8 + 1 surge) = 72 connections per database,
+      - DB_MAX_OVERFLOW=3                          # below the limit of 100 per user (setup_db.py)
+      - FORWARDED_ALLOW_IPS=10.244.0.0/16          # pod network; only the ingress controller reaches the API
+      - POLL_URL=http://api:8000/readyz
+      - POLL_INTERVAL_S=10
+  - name: frontend-nginx
+    namespace: secure-cloud
+    files: [default.conf=frontend.conf]

@@ -1,0 +1,78 @@
+# Reduced version of the upstream RBAC. The upstream ClusterRole can read every Secret of the cluster: a compromised
+# controller (the component exposed to the internet) would obtain the database passwords and the encryption keys.
+# Here Secrets and ConfigMaps are readable only in the controller's own namespace, where the TLS certificate is.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: nginx-ingress
+  namespace: nginx-ingress
+automountServiceAccountToken: false      # enabled explicitly in the pod
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: nginx-ingress
+rules:
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [services, pods, namespaces]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [create, patch, list]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses, ingressclasses]
+    verbs: [get, list, watch]
+  - apiGroups: [k8s.nginx.org]
+    resources: [virtualservers, virtualserverroutes, globalconfigurations, transportservers, policies]
+    verbs: [get, list, watch]
+  - apiGroups: [k8s.nginx.org]
+    resources: [virtualservers/status, virtualserverroutes/status, policies/status, transportservers/status]
+    verbs: [update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: nginx-ingress
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: nginx-ingress
+subjects:
+  - {kind: ServiceAccount, name: nginx-ingress, namespace: nginx-ingress}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: nginx-ingress
+  namespace: nginx-ingress
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [configmaps]
+    verbs: [get, list, watch, create, update]
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    verbs: [get, list, watch, create, update]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [update]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: nginx-ingress
+  namespace: nginx-ingress
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: nginx-ingress
+subjects:
+  - {kind: ServiceAccount, name: nginx-ingress, namespace: nginx-ingress}

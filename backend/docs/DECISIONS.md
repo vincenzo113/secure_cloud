@@ -401,3 +401,64 @@ come richiesto dal report per ogni WP.
   aggiornamento in `requirements*.txt` e nuova esecuzione di test e simulatore; nessuna patch → rischio accettato
   e motivato, valutando se il codice vulnerabile è raggiungibile (per esempio `retrain` non è esposta e non ha
   accesso a internet).
+
+# WP3 – Kubernetes
+
+## D28. Cluster, manifest e script *(AI)*
+- **Decisione**: cluster locale con kind (1 control plane + 2 worker), manifest in `k8s/` composti con Kustomize (già in
+  `kubectl`), avvio con `scripts/k8s-up.ps1`. Istruzioni e risultati dei test in `k8s/README.md`.
+- **Alternative**: Kubernetes di Docker Desktop e minikube, scartati perché la topologia non è descritta in un file del
+  repository; Helm, scartato perché c'è un solo ambiente e i template avrebbero reso i manifest meno leggibili.
+- **Configurazione con hash nel nome** (`configMapGenerator`): cambiare il modello attivo crea una nuova ConfigMap e
+  quindi un rolling update; `kubectl rollout undo` torna anche alla configurazione precedente.
+- **Secret separati per carico di lavoro** (limite noto di D23 risolto): l'API non riceve più le password di migrator,
+  retraining e superuser. Sono creati da `secrets/` senza passare da file nel repository o dalla riga di comando.
+- **Hardening**: i due namespace applicano il profilo Pod Security `restricted`; filesystem in sola lettura, nessuna
+  capability (solo `NET_BIND_SERVICE` per NGINX), nessun token di Kubernetes nei pod dell'applicazione. Postgres parte
+  direttamente come utente `postgres`, senza le capability che servivano in Compose.
+- **`.gitattributes`**: `model.json` ha in git terminatori LF e nella copia di lavoro Windows CRLF, quindi SHA-256
+  diversi. Il modello registrato è quello con CRLF: il checkout è fissato così su ogni sistema.
+
+## D29. Ingress controller *(AI)*
+- **Decisione**: F5 NGINX Ingress Controller (open source) con `VirtualServer` e `Policy`. ingress-nginx, quello della
+  comunità, è stato ritirato nel 2026.
+- **RBAC ridotto**: il ClusterRole distribuito con il controller legge tutti i Secret del cluster. Qui VirtualServer e
+  certificato sono nel namespace del controller, che legge solo i Secret di quello: se il componente esposto viene
+  compromesso non ottiene password e chiavi dell'applicazione.
+- **Rate limit** per indirizzo e per replica del controller: 100 r/s sul servizio, 1 r/s sul login (429). I limiti per
+  IP e username dell'API (D15) restano: questo evita che una raffica di login consumi CPU e memoria con Argon2.
+- **`X-Forwarded-For` sovrascritto** con l'indirizzo reale, come in D24. `/healthz` non è esposto; `/readyz` e
+  `/version` sì, perché li usa la pagina web.
+- **Frontend**: in Kubernetes serve solo i file statici; la configurazione senza proxy arriva da una ConfigMap,
+  l'immagine è la stessa di Compose.
+
+## D30. Applicazione delle NetworkPolicy *(AI)*
+- **Problema**: il CNI di kind usa il modulo del kernel `nft_queue`. Dove manca, le NetworkPolicy vengono accettate ma
+  **non applicate**, senza errori: nella prima prova ogni pod raggiungeva il database.
+- **Decisione**: kube-router solo come firewall (iptables e ipset), accanto al CNI. **Alternativa**: Calico, che avrebbe
+  sostituito tutta la rete del cluster. `k8s-up.ps1` controlla alla fine che un flusso vietato sia davvero bloccato.
+
+## D31. Retraining nel cluster *(AI)*
+- **Decisione**: un CronJob ogni 5 minuti lancia `app.jobs.retrain --next`, che esegue il job in coda se c'è.
+  **Alternativa**: far creare il Job all'API, scartata perché il componente esposto avrebbe avuto permessi sul cluster.
+- `--next` chiude come `failed` i job `running` da più di un'ora: se il container viene terminato a metà, il vincolo
+  "un solo job attivo" bloccherebbe ogni richiesta successiva. Il CronJob interrompe i job dopo 30 minuti.
+
+## D32. Polling agent *(AI)*
+- **Decisione**: `app.jobs.poll` interroga `/readyz` ogni 10 s e scrive in `resource_status` (componente `service`). Due
+  repliche, attiva quella che tiene un advisory lock di PostgreSQL su `log_db` (stessa tecnica di D18). Se `log_db` non
+  risponde, i campioni restano in memoria e vengono scritti dopo con il loro orario: sono proprio quelli del guasto.
+- `scripts/sla_report.py` calcola disponibilità e durata delle interruzioni nella finestra lun-ven 8-18; i periodi senza
+  campioni sono riportati come non monitorati, non come disponibilità.
+
+## D33. Database e disaster recovery *(AI)*
+- **Decisione**: una sola istanza PostgreSQL (StatefulSet con PVC), come in WP2, e copia asincrona di `credentials_db` e
+  `patients_db` ogni 30 minuti su un volume di un altro nodo; `log_db` è escluso, come da report. Perdita massima di
+  dati: 30 minuti. **Alternativa**: PostgreSQL replicato con un operatore (CloudNativePG), che eliminerebbe l'ultimo
+  punto di guasto singolo: rimandato per contenere la complessità.
+
+## D34. Connessioni e scaling *(AI)*
+- **Un worker per pod** (D12): l'HPA scala i pod da 3 a 8. Pool di 5+3 connessioni per database: con 8 pod più quello
+  del rolling update sono 72 per utente, sotto il limite di 100; `max_connections` è 320.
+- **Keep-alive**: Uvicorn chiudeva le connessioni inattive dopo 5 s, NGINX le riusa fino a 60 s; sotto carico è
+  comparso un 502. `KEEPALIVE_TIMEOUT_S=75` fa chiudere sempre a NGINX.

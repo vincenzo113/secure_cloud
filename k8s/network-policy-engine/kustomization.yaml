@@ -1,0 +1,16 @@
+# Enforces the NetworkPolicies (the firewalls of the architecture), next to the CNI of kind.
+# kind's own CNI (kindnet) needs the kernel module nft_queue: where it is missing, the policies are accepted but
+# silently NOT applied. kube-router, here as firewall only, uses iptables and ipset. On a cluster whose CNI already
+# enforces NetworkPolicies (Calico, Cilium, the managed clouds) this folder is not needed.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://raw.githubusercontent.com/cloudnativelabs/kube-router/v2.12.1/daemonset/kube-router-firewall-daemonset.yaml
+images:
+  - {name: docker.io/cloudnativelabs/kube-router, newTag: v2.12.1}
+patches:
+  - target: {kind: DaemonSet, name: kube-router}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent

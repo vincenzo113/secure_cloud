@@ -46,5 +46,17 @@ Le correzioni chieste dal team sono riportate in `PLAN.md` §5.
 | Scansione in CI | Docker Scout (richiede login Docker Hub); grype | Docker Scout sia in CI sia in locale, con secret Docker Hub nel repository; inizialmente in CI c'era grype (D25) |
 | Supporto ARM64 | builder `docker-container` dedicato; cross-compilazione; builder predefinito con image store containerd | `docker buildx bake` per amd64 + arm64 con emulazione QEMU, Dockerfile invariati (D26) |
 
+### WP3 – Kubernetes
+
+| Argomento | Alternative considerate | Decisione |
+|---|---|---|
+| Cluster locale | Kubernetes di Docker Desktop; minikube; kind | kind: un control plane e due worker definiti in un file (D28) |
+| Ingress | ingress-nginx; Gateway API; F5 NGINX Ingress Controller | F5 NGINX Ingress Controller, con RBAC ridotto: non legge i Secret dell'applicazione (D29) |
+| Applicazione delle NetworkPolicy | CNI predefinito di kind; Calico; kube-router | kube-router: una prova ha mostrato che il CNI predefinito può ignorarle in silenzio (D30) |
+| Avvio del retraining | API con permessi sul cluster; Job creato a mano; CronJob che legge la coda | CronJob con `--next` (D31) |
+| Polling agent | CronJob; leader election di Kubernetes; lock su PostgreSQL | Deployment x2 con advisory lock e memoria dei campioni durante i guasti (D32) |
+| Disponibilità del database | operatore con replica; istanza singola con backup | istanza singola con backup e ripristino provato (D33) |
+| Errori 502 rari sotto carico | disattivare il keepalive; allungare il timeout di Uvicorn | timeout di Uvicorn maggiore di quello di NGINX (D34) |
+
 **Cosa ha verificato il team**: il piano e lo schema dei database prima dell'implementazione, le correzioni su
 retraining e privilegi (PLAN.md §5) e il risultato di ogni milestone (test eseguiti, cosa funziona, ipotesi).

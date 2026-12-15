@@ -21,7 +21,9 @@ def main() -> None:
         server_header=False,
         proxy_headers=True,
         forwarded_allow_ips=os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1"),
-        timeout_keep_alive=5,
+        # must be longer than the idle time of the proxy's upstream connections (NGINX: 60 s), otherwise the proxy
+        # can send a request on a connection that Uvicorn is closing (502)
+        timeout_keep_alive=int(os.environ.get("KEEPALIVE_TIMEOUT_S", "5")),
         log_config=None,          # logging is configured by the application (JSON on stdout)
     )
 

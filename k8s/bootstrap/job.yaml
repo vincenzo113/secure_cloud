@@ -1,0 +1,69 @@
+# Same steps as the "tools" container of Compose, in order: users and databases, migrations, model v1.
+# Each step receives only the credentials it needs; only the first one knows the superuser password.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bootstrap
+  namespace: secure-cloud
+spec:
+  backoffLimit: 5                  # the database may still be starting
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels: {app: bootstrap, db-client: "true"}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        # setup_db.py reads the passwords from backend/.env and rewrites it: it gets a disposable copy of the Secret
+        - name: copy-env
+          image: secure-cloud/retrain
+          command: [install, -m, "600", /secret/roles.env, /work/roles.env]
+          securityContext: &hardening
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources: &resources
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          volumeMounts:
+            - {name: roles, mountPath: /secret, readOnly: true}
+            - {name: work, mountPath: /work}
+        - name: setup-db
+          image: secure-cloud/retrain
+          command: [python, scripts/setup_db.py, --no-test]
+          env:
+            - {name: DB_HOST, value: db}
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: postgres-superuser, key: password}}
+          securityContext: *hardening
+          resources: *resources
+          volumeMounts:
+            - {name: work, mountPath: /app/backend/.env, subPath: roles.env}
+        - name: migrate
+          image: secure-cloud/retrain
+          command: [python, scripts/migrate.py, upgrade]
+          env: [{name: DB_HOST, value: db}]
+          envFrom: [{secretRef: {name: migrator-secrets}}]
+          securityContext: *hardening
+          resources: *resources
+      containers:
+        - name: register-model     # v1, already in the image; the active version is app/active-model.env
+          image: secure-cloud/retrain
+          command: [python, scripts/register_model.py]
+          env: [{name: DB_HOST, value: db}]
+          envFrom: [{secretRef: {name: api-secrets}}]
+          securityContext: *hardening
+          resources: *resources
+          volumeMounts:
+            - {name: models, mountPath: /models}
+      volumes:
+        - {name: roles, secret: {secretName: db-roles, defaultMode: 0440}}
+        - {name: work, emptyDir: {medium: Memory, sizeLimit: 1Mi}}
+        - {name: models, persistentVolumeClaim: {claimName: models}}

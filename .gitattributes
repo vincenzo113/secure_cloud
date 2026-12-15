@@ -1,0 +1,5 @@
+# The active model is verified by SHA-256 (MODEL_SHA256): its bytes must be the same on every machine. The registered
+# v1 has CRLF line endings (Windows checkout); without this line a Linux or macOS clone would produce another hash.
+model_training/results/model.json text eol=crlf
+# read inside Linux containers / by kustomize: always LF
+k8s/** text eol=lf

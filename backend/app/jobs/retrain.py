@@ -1,6 +1,7 @@
 """Retraining job: a separate process, never inside the API.
 
     python -m app.jobs.retrain --job-id <uuid>     # run a job queued by POST /api/v1/admin/models/retrain
+    python -m app.jobs.retrain --next              # run the queued job, if any (Kubernetes CronJob)
     python -m app.jobs.retrain --enqueue           # queue a new job and run it (manual / scheduled use)
 
 Interpreter: the one with requirements-retrain.txt (backend/.venv-retrain), which adds scikit-learn and pandas.
@@ -30,6 +31,7 @@ import time
 import traceback
 import uuid
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
 
 import numpy as np
@@ -49,6 +51,8 @@ log = logging.getLogger("app.jobs.retrain")
 
 OUTPUT_PATHS = ("RESULTS_DIR", "FIGURES_DIR", "MODEL_PATH", "LOG_PATH", "DEV_PATH", "HOLDOUT_PATH", "DROPPED_PATH")
 VERSION_RE = re.compile(r"^v(\d+)$")
+# a job 'running' for longer died with its container: above the activeDeadlineSeconds of the CronJob (30 minutes)
+STALE_AFTER = timedelta(hours=1)
 
 
 class RetrainError(RuntimeError):
@@ -191,6 +195,20 @@ class RetrainJobRunner:
             await session.execute(insert(RetrainJob).values(id=job_id, requested_by=requested_by))
         return job_id
 
+    async def next_queued(self) -> uuid.UUID | None:
+        """Id of the queued job, or None. First closes a job left 'running' by a killed container: only one job
+        at a time can be active, so it would block every later request."""
+        async with self.sessions() as session, session.begin():
+            stale = await session.execute(update(RetrainJob)
+                                          .where(RetrainJob.status == "running",
+                                                 RetrainJob.started_at < _now() - STALE_AFTER)
+                                          .values(status="failed", finished_at=_now(),
+                                                  error="interrupted: the job container was terminated"))
+            if stale.rowcount:
+                log.warning("stale retraining job closed")
+            return (await session.execute(select(RetrainJob.id).where(RetrainJob.status == "queued")
+                                          .order_by(RetrainJob.requested_at).limit(1))).scalar_one_or_none()
+
     async def _claim(self, job_id: uuid.UUID) -> bool:
         async with self.sessions() as session, session.begin():
             claimed = await session.execute(update(RetrainJob)
@@ -306,7 +324,13 @@ async def _main(args) -> int:
     configure_logging(settings.log_level, "retrain-job")
     runner = RetrainJobRunner(settings)
     try:
-        job_id = uuid.UUID(args.job_id) if args.job_id else await runner.enqueue(uuid.UUID(int=0))
+        if args.next:
+            job_id = await runner.next_queued()
+            if job_id is None:
+                log.info("no queued retraining job")
+                return 0
+        else:
+            job_id = uuid.UUID(args.job_id) if args.job_id else await runner.enqueue(uuid.UUID(int=0))
         result = await runner.run(job_id)
     except Exception as exc:
         print(f"retraining failed: {type(exc).__name__}: {exc}", file=sys.stderr)
@@ -321,5 +345,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--job-id", help="id of a queued job")
+    group.add_argument("--next", action="store_true", help="run the queued job; exit 0 if there is none")
     group.add_argument("--enqueue", action="store_true", help="queue a new job and run it now")
     sys.exit(asyncio.run(_main(parser.parse_args())))

@@ -1,0 +1,582 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning, fit, shapes.geometric, arrows.meta, backgrounds}
+
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue, citecolor=black}
+\setcounter{secnumdepth}{-1}
+\setcounter{tocdepth}{3}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+% Figure placeholder: if the image file exists it is included, otherwise a box is shown
+\newcommand{\figureorbox}[3]{% file, width, description
+  \IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fbox{\parbox{0.85\textwidth}{\centering\vspace{2em}[Insert here: #3 --- file \texttt{#1}]\vspace{2em}}}}%
+}
+
+\title{\textbf{Secure Cloud Computing}}
+\author{%
+  Silvio Ventura -- student ID IE22700072\\
+  Vincenzo Ragone -- student ID IE22700030\\[0.8em]
+  University of Salerno}
+\date{}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+{\large University of Salerno}\\[0.6em]
+{\large Master's Degree in Computer Engineering}\\[2em]
+
+\IfFileExists{logo_unisa.png}{%
+  \includegraphics[width=5.5cm]{logo_unisa.png}%
+}{%
+  \fbox{\parbox{5.5cm}{\centering\vspace{2em}[UNISA logo --- file \texttt{logo\_unisa.png}]\vspace{2em}}}%
+}\\[2.5em]
+
+{\rule{\textwidth}{1.6pt}}\\[0.8em]
+{\Huge\textbf{Project Work}}\\[0.5em]
+{\large Secure Cloud Computing}\\[0.8em]
+{\rule{\textwidth}{1.6pt}}\\[2.5em]
+
+{\Large\textbf{A SaaS Cloud Service for the Diagnostic\\[0.3em]
+Classification of Alzheimer's Disease}}\\[0.8em]
+{\large Cloud architecture, containerization and Kubernetes orchestration}
+
+\vspace{3cm}
+
+{\large\textbf{Academic Year:} 2026 -- 2027}\\[1.5em]
+
+{\large\textbf{Students}}\\[0.6em]
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c|c|}
+  \hline
+  Silvio Ventura & IE22700072 \\
+  \hline
+  Vincenzo Ragone & IE22700030 \\
+  \hline
+\end{tabular}
+
+\end{titlepage}
+
+\newpage
+\begin{center}
+  {\Large\textbf{Abstract}}
+\end{center}
+This project delivers a cloud service, provided as SaaS, for the diagnostic classification of healthy subjects and Alzheimer's disease patients based on clinical data. A Machine Learning model, exposed through a web app and an API, is containerized with Docker and served on a Kubernetes cluster, with NGINX acting as reverse proxy and perimeter shield. The infrastructure is designed to serve about 50,000 users, with peaks of up to 5,000 requests per minute, response times below 1 second and availability of no less than 99.5\% within the operating window.
+
+
+\newpage
+
+\newpage
+\tableofcontents
+\newpage
+%====================================================================
+\section{1. Context, Problem Definition and Objectives}
+
+The growing need for clinical decision-support tools calls for software solutions that are not only accurate from a predictive standpoint, but also extremely reliable, scalable and secure. This project addresses this challenge by designing and deploying a cloud service dedicated to diagnostic classification, aimed at distinguishing healthy subjects from patients affected by Alzheimer's disease through the automated analysis of clinical data.
+
+The team's primary objective is to build a complete end-to-end application pipeline based on microservices and containerization, able to combine the effectiveness of a Machine Learning model with the robustness of an orchestrated cloud infrastructure. Specifically, the platform will be designed to support an estimated user base of around 50,000 users overall, ensuring operational continuity even during traffic peaks, quantified at up to 5,000 simultaneous requests per minute. A key aspect of the work will also be the analysis and implementation of cluster-level security countermeasures, entrusting NGINX with the role of perimeter shield and reverse proxy to protect the application ecosystem from unauthorized access and overloads.
+
+%====================================================================
+\section{2. Operational Requirements and Service Level Agreement (SLA)}
+
+To ensure that the service meets the quality standards expected in a real-world application context, the infrastructure must comply with strict operating constraints during the established operating window, which covers the time slot from 8:00 am to 6:00 pm, Monday to Friday.
+
+Within this weekly interval, the system must guarantee an availability and reliability rate of no less than 99.5\%. Any unexpected outages or service interruptions must be handled and resolved quickly, keeping the average downtime around 3 minutes and never exceeding the critical threshold of 30 minutes in total. In terms of pure performance, the architecture will be optimized so that the end-to-end latency of a single query to the predictive model remains consistently below 1 second. The final training and validation of the model parameters will be completed as soon as the reference clinical dataset is made available.
+
+\newpage
+%====================================================================
+\section{3. Actors and Roles}
+
+The system involves three actors, with different levels of interaction and access. The distinction drives the access-control design described in the following sections.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.1cm} p{3.8cm} p{3.9cm} p{4.4cm}@{}}
+\toprule
+\textbf{Actor} & \textbf{Interaction with the system} & \textbf{Permissions} & \textbf{Data visible}\\
+\midrule
+Patient & None. Takes the diagnostic test offline;data passing to the system is simulated & No account, no login. & Not applicable (data subject only).\\
+Doctor & Logs in, enters the test results of a case and obtains the prediction. & Read and write on own patients only; can request the migration of a patient. & Clinical records and predictions of own patients only.\\
+System administrator & Monitors model performance and triggers retraining. & Manages model, infrastructure and doctor accounts; no access to individual clinical records. & Aggregated metrics and pseudonymized training data.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}[leftmargin=*]
+
+\item \textbf{Retraining.} If the monitored metric drops below the threshold, the model is retrained on the updated dataset and validated before release. The new version is then rolled out to the service instances through a rolling update, so that the SLA is not affected. Models are versioned, which allows a rollback to the previous version if the new one performs worse.
+
+\end{itemize}
+
+
+%====================================================================
+\section{4. Work Breakdown into WPs}
+
+The project life cycle has been structured into four sequential and interdependent Work Packages, designed to guide the team from the architectural choice through to release and testing in an orchestrated environment.
+
+\subsection{WP0: Cloud Architecture Design}
+
+Before starting code development, the team will devote a preliminary phase to the comparative study and selection of the most suitable cloud infrastructure among the solutions analyzed during the course. This evaluation will be driven by the stringent uptime constraints ((10 hours a day, from 8:00 am to 6:00 pm, on weekdays)) and by the need to absorb high traffic volumes without degrading response times, thereby defining the hardware and topological specifications needed to support the entire ecosystem.
+
+\subsection{WP1: Predictive Modeling and Application Development}
+
+This phase focuses on the intelligent core of the system. The work will start with data exploration and the training of the Alzheimer's classification algorithm, proceeding through careful hyperparameter tuning to maximize diagnostic accuracy. Once the best model has been consolidated and serialized, the work will move on to developing the web interface and the related APIs, creating an application able to receive new clinical records as input and return predictions in real time.
+
+\subsection{WP2: Containerization and Vulnerability Analysis}
+
+To make the application portable and cloud-ready, the software will be encapsulated in a Docker image by writing an optimized Dockerfile, first verifying its correct operation in a local environment on Docker Desktop. The focus will then shift to the security of the code and of the system libraries: using Docker Scout, in-depth scans will be run to identify any known vulnerabilities, followed by targeted dependency updates to clean up the image before release.
+
+\subsection{WP3: Kubernetes Orchestration, Perimeter Security and Stress Testing}
+
+The last work package concerns putting the system into operation on the distributed infrastructure. A Kubernetes cluster will be configured, composed of one control node (control plane) and one or more worker nodes, on which the containerized application will be deployed. At the same time, NGINX will be integrated and configured to apply network-level security policies and handle load balancing. Finally, the entire architecture will be subjected to rigorous stress tests using the wrk tool, simulating heavy load scenarios of up to 5,000 requests per minute to certify the robustness of the system and full compliance with the established SLAs.
+
+%====================================================================
+\section{5. Team Organization and Collaboration Approach}
+
+The project will be carried out entirely by a small group of two students. To maximize learning and ensure that both gain full command of the entire technology stack, we chose to avoid a rigid, sector-based division of tasks.
+
+The team will adopt a strongly synergistic approach based on pair programming sessions and cross-review: both members will actively take part in all phases of the project, from ML modeling to the configuration of the Kubernetes infrastructure and of the NGINX security policies. Testing and stress-testing sessions will be conducted jointly, ensuring a shared vision and equal responsibility for every deliverable.
+
+From a methodological standpoint, the work will follow an iterative cycle inspired by the DevOps paradigm, systematically applied to each Work Package. Each WP will go through four sequential phases --- Plan, Build, Test and Validate --- moving on to the next package only once validation has been passed. Should testing reveal anomalies, the team will return to the Build phase for correction before repeating the cycle. An effort of about 25\% of the hours of each Work Package is estimated for this testing and validation activity, already included in the estimates reported in section 6.
+
+Collaboration will be supported by periodic brainstorming and alignment sessions, dedicated to evaluating technical choices, resolving blockers and reviewing progress against the plan. These coordination moments represent an explicit share of the overall working hours and are reflected in the effort estimate reported in section 6.
+
+The team will use artificial intelligence tools as cross-cutting support throughout the development cycle. For each Work Package, the nature of the interactions with AI will be documented: the topics addressed, the type of support received (comparison of alternatives, code review, documentation drafting) and the decisions that resulted from it. This log will be an integral part of the project documentation, ensuring traceability and transparency on the actual contribution of the AI tools compared with the team's autonomous work.
+
+%====================================================================
+\section{6. Timeline and Effort Estimate (Person-Hours)}
+
+To complete all project activities within the academic deadlines, a total effort of 100 hours of actual work has been estimated (corresponding to 50 hours per team member, given the joint nature of the activities).
+
+\textbf{Methodological note:} The hours reported here represent the time devoted to operational execution, development, debugging and testing of the project. Coordination, brainstorming and interaction with AI tools, being cross-cutting practices systematically applied to each Work Package, are already included in the hourly estimate of each individual WP and do not constitute a separate item. Conversely, the hours of onboarding and preliminary training needed for the theoretical study and acquisition of basic skills in Docker and Kubernetes are explicitly excluded.
+
+The estimated breakdown of the operational effort across the Work Packages is summarized in the following table:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c p{8cm} c@{}}
+\toprule
+\textbf{WP \#} & \textbf{Activity} & \textbf{Estimated hours (Team)}\\
+\midrule
+\# 0 & Requirements analysis and cloud architecture selection & 12\\
+\# 1 & ML model training and subsequent development of the web app exposing its predict() & 32\\
+\# 2 & Containerization of the web app and scanning with Docker Scout & 20\\
+\# 3 & k8s cluster setup, deployment \& stress testing with wrk & 36\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+%====================================================================
+\newpage
+\section{7. WP0 -- Cloud Architecture Design}
+
+
+
+
+
+
+
+\begin{figure}[H]
+\centering
+\figureorbox{figura1.png}{\textwidth}{functional cloud architecture diagram}
+\caption{Functional architecture.}
+\end{figure}
+
+The architecture is a hybrid of the Workload Distribution and Dynamic Scalability patterns, and the service does not depend on any single instance. The functional diagram consists of the following blocks:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Ingress layer:} single entry point of the platform. It includes:
+  \begin{itemize}[nosep]
+  \item \emph{security gateway}: filters the incoming traffic and exposes only the web ports;
+  \item \emph{authentication and authorization}: verifies the identity against the Credentials DB and assigns the role.
+  \end{itemize}
+\item \textbf{Doctor panel and Administration panel:} the interfaces through which the two actors use the service, according to their role.
+\item \textbf{Traffic routing and monitoring:} distributes requests and handles a load that varies over time. It includes:
+  \begin{itemize}[nosep]
+  \item \emph{load balancing}: dispatches requests among the healthy instances only;
+  \item \emph{scaling}: adds or removes instances when the load thresholds are crossed;
+  \item \emph{instances monitoring}: observes the health and load of the instances.
+  \item \emph{resources monitoring}: observes the usage of the server's resources and writes the log in the Log DB.
+  \end{itemize}
+\item \textbf{Execution layer:} identical replicas of the web application, each embedding the ML model, that return the classification of the submitted data.
+\item \textbf{Server resources:} computing power and memory for the instances, growing and shrinking with the pool.
+\item \textbf{Data tier:} three separate stores: the \emph{Credentials DB} (accounts and roles), the \emph{Patients data DB} (clinical records, predictions and confirmed diagnoses) and the \emph{Log DB} (status of the resources and operational events, used as evidence of SLA compliance).
+
+\item \textbf{ML model: }the ML model goes through an {improvement loop (Re-training at triggers): } predictions are stored in the Patients data DB; after the physical diagnosis, the doctor enters the confirmed label; when it makes a specific number of mistakes, the administrator
+ triggers the retraining and the instances adopt the updated model.
+\end{itemize}
+
+
+
+
+% =====================================================================
+% WP0 -- Logical architecture (versione con zone di sicurezza)
+% Da inserire nella sezione 7, dopo l'ultimo paragrafo dell'architettura
+% funzionale ("The doctor can only reach the records of their own
+% patients ...").
+% Richiede: graphicx, booktabs. Sostituire il percorso della figura.
+% =====================================================================
+
+\section{8. Logical architecture}
+
+The logical architecture refines the functional diagram: every block is realized by a cloud mechanism studied in the course, the replication of each component is made explicit, and the platform is partitioned into three security zones with decreasing exposure, separated by two tiers of firewalls (Figure~\ref{fig:logical-arch}). The criterion that the service must not depend on any single instance is extended to the whole platform: no critical component constitutes a single point of failure, so each of them is replicated, in an active-active or active-passive configuration depending on its function. Workload Distribution is entrusted to the load balancers and Dynamic Scalability to the automated scaling listener, while two resilience mechanisms that the functional view does not show, the failover system and the disaster recovery storage, complete the scheme.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{logical_architecture.png}
+  \caption{Logical architecture.}
+  \label{fig:logical-arch}
+\end{figure}
+
+The three security zones are:
+
+\begin{itemize}
+  \item \textbf{Untrusted zone:} the consumers, i.e.\ the doctors and the administrators, whose traffic cannot be assumed to be legitimate.
+  \item \textbf{DMZ:} hosts the load balancers, the only components that receive the traffic coming from outside.
+  \item \textbf{Trusted zone:} everything that processes or stores data  together with the components that control the platform (scaling listener, polling agent, failover system), all shielded by both tiers of firewalls.
+\end{itemize}
+
+A request travels through the scheme as follows:
+
+\begin{enumerate}
+  \item The consumer, in the untrusted zone, sends an HTTPS request.
+  \item One of the two active external firewalls filters the incoming traffic, letting through only what is allowed towards the DMZ.
+  \item One of the two active load balancers, in the DMZ, selects a healthy instance of the service and forwards the request.
+  \item One of the two active internal firewalls admits into the trusted zone only the traffic coming from the load balancers and directed to the service instances.
+  \item The active automated scaling listener observes the load and the messages in transit and adds or removes instances when thresholds are exceeded ($+$ and $-$ symbols on the pool), informing the load balancers of the updated list of available instances (arrow ``update of available instances''). A passive listener stands by.
+  \item The cloud service instances run the model inference and reach the data through the virtual servers.
+  \item The virtual server queries the Credentials database (authentication and authorization) and the Patient database (clinical records and predictions).
+  \item The active polling agent queries the virtual server every $N$ seconds and records the status in the Log database. A passive polling agent is ready to take over.
+  \item The active failover system monitors firewalls, instances, load balancers, scaling listeners, virtual servers and polling agents. On failure it excludes the degraded nodes and restores capacity, activating the passive replica of the components that provide one. A passive failover system checks its liveness.
+  \item The Credentials and Patient databases are replicated to the disaster recovery storage, located in a separate availability zone.
+\end{enumerate}
+
+The components are described below, together with the reasoning behind their placement and configuration:
+
+\begin{itemize}
+  \item \textbf{External firewalls (active-active):} Realize the security gateway at the border between the untrusted zone and the DMZ. They act as the first line of defense, restricting incoming traffic to ports 80/443 and discarding unauthorized requests before they reach the DMZ.
+  \begin{itemize}
+    \item \emph{Redundancy:} Two stateless active firewalls share the load with identical rules without risking duplicate actions. Each is sized to handle peak traffic alone so the survivor can absorb the full load upon failover.
+  \end{itemize}
+
+  \item \textbf{Load balancers (DMZ, active-active):} Distribute external traffic exclusively across healthy, available instances. The target list is dynamically updated by the automated scaling listener (as the pool resizes), the failover system (upon node failures), and continuous health checks.
+  \begin{itemize}
+    \item \emph{Resilience \& Placement:} Placed in the DMZ as the sole entry point for external traffic; if compromised, the internal firewalls still block direct access to the trusted zone. Like the external firewalls, two active replicas share the load, each sized to sustain peak traffic independently.
+  \end{itemize}
+
+  \item \textbf{Internal firewalls (active-active):} Stand between the DMZ and the trusted zone as a second line of defense, admitting only traffic routed from the load balancers to the service instances. This segmentation ensures defense in depth rather than mere redundancy, as internal rules strictly filter DMZ-originated traffic. Two stateless replicas operate in active-active mode, each sized for peak load.
+
+  \item \textbf{Automated scaling listener (trusted zone, active-passive):} Monitors traffic and dynamically adds or removes service instances when thresholds are crossed, updating the load balancers accordingly. This avoids over-provisioning for sporadic peaks while preserving the 1-second SLA response time.
+  \begin{itemize}
+    \item \emph{Active-Passive:} A single active decision-maker prevents conflicting scaling actions, while a standby replica takes over via the failover system if the primary fails.
+  \end{itemize}
+
+  \item \textbf{Cloud service instances (trusted zone):} Execute the web service and model inference as identical, stateless replicas reachable only through the internal firewalls. Because all state resides in the data tier, instances can scale horizontally and run as portable containers.
+
+  \item \textbf{Virtual servers (trusted zone, replicated):} Provide the compute layer connecting service instances to the data tier. Two stateless replicas operate in parallel—each sized for peak load—preventing a single server failure from isolating the entire instance pool. Behind them, the data tier is partitioned into:
+  \begin{itemize}
+    \item \emph{Credentials and Patient databases:} Separated to limit blast radius in case of a breach (with passwords stored only as strong hashes); both are replicated to disaster recovery storage.
+    \item \emph{Log database:} Isolated in append-only mode to store audit trails and metrics without degrading clinical database performance.
+  \end{itemize}
+
+  \item \textbf{Polling agent (trusted zone, active-passive):} Queries the virtual servers every $N$ seconds ($N \ll 3\text{ minutes}$) and writes metrics to the Log database to verify SLA compliance and measure outage durations. Replication prevents telemetry gaps during failures, while the active-passive setup avoids duplicate samples that would skew availability statistics.
+
+  \item \textbf{Failover system (trusted zone, active-passive):} Supervises replicated components across all zones to detect failures and restore service automatically (rerouting traffic, promoting passive replicas, or replacing failed nodes)—essential given the 3-minute average and 30-minute maximum outage constraints. The active-passive configuration ensures high availability of the supervisor itself without issuing conflicting recovery commands.
+
+  \item \textbf{Disaster recovery storage:} Maintains an asynchronous copy of the Credentials and Patient databases in a separate availability zone to protect against full data-center loss at lower cost than synchronous replication. The Log database is excluded, as it is not required for service delivery.
+\end{itemize}
+
+%====================================================================
+\newpage
+\section{9. WP1 -- Application Structure: Frontend, Backend and Retraining}
+
+The execution layer of the logical architecture is implemented as three separate components, each with its own responsibility, dependencies and life cycle: a \textbf{frontend} that serves the user interface, a \textbf{backend} that exposes the REST API and runs the inference, and a \textbf{retraining job} that produces new versions of the model. The three components communicate only through the API and the data tier, so each of them can be built, released and scaled on its own.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.3cm} p{3.4cm} p{4.6cm} p{3.8cm}@{}}
+\toprule
+\textbf{Component} & \textbf{Technology} & \textbf{Responsibility} & \textbf{Data access}\\
+\midrule
+Frontend & Static single-page app (HTML, CSS, JavaScript modules) & Login, doctor panel, administration panel & None: only calls the API\\
+Backend & Python, FastAPI, NumPy & Authentication, authorization, clinical records, real-time prediction, metrics & Credentials, Patients and Log DBs, each with a least-privilege user\\
+Retraining job & Python, scikit-learn, pandas & Trains, validates and registers a candidate model & Confirmed diagnoses (features and label only), model registry\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Frontend}
+
+The frontend has no runtime dependencies and no build step: it is a set of static files served by a web server. After the login, a role-based router shows the doctor panel (patients, assessments, confirmed diagnosis, migration requests) or the administration panel (doctor accounts, migration approvals, model status, retraining, aggregated metrics). The page and the API share the same origin, since the reverse proxy routes \texttt{/api} to the backend, so no CORS configuration is needed. A restrictive Content Security Policy forbids inline scripts, and API data is inserted into the page only as text, never as HTML. The frontend performs no clinical validation: all checks on the 450 input features are done by the backend.
+
+\subsection{Backend}
+
+The backend is a stateless REST API (\texttt{/api/v1}): all the state lives in the three databases, so any replica can serve any request, which is the precondition for the horizontal scaling described in WP0. Its main features are:
+
+\begin{itemize}[leftmargin=*, nosep]
+  \item \emph{Authentication:} short-lived access tokens (15 minutes) and rotating refresh tokens, passwords hashed with Argon2id, account lockout and login rate limiting. Logout and account deactivation take effect immediately on all replicas.
+  \item \emph{Authorization:} every clinical query is filtered on the authenticated doctor, and the administrator receives only aggregated data, never individual records, as required by Section~3.
+  \item \emph{Inference:} the model is loaded once at startup, only if its SHA-256 hash matches the configured one; the prediction is computed with NumPy alone, without the training libraries. The measured inference time is about 0.01\,ms per record, and the 95th percentile of the whole prediction request is below 6\,ms in local tests, well within the 1-second SLA.
+  \item \emph{Monitoring:} after each confirmed diagnosis the backend updates the performance of the active model on a sliding window and flags the retraining as recommended when the errors exceed the configured threshold.
+  \item \emph{Health endpoints:} \texttt{/healthz} and \texttt{/readyz} report the liveness and readiness of the instance (model loaded, databases reachable), and will be used by the load balancer to route traffic to healthy instances only.
+\end{itemize}
+
+\subsection{Retraining}
+
+Retraining never runs inside the API. When the administrator triggers it, the backend only queues a job and answers immediately; the job then runs as a separate process with its own Python environment and its own database user, which can read only the features and labels of the confirmed cases and write only to the model registry. The job:
+
+\begin{enumerate}[leftmargin=*, nosep]
+  \item builds the training set from the original development set plus the confirmed diagnoses, excluding any case that coincides with a hold-out record;
+  \item reuses the training pipeline of the model (task selection, grid search, calibration) without duplicating its code;
+  \item compares the candidate with the active model on the same fixed hold-out set, using the inference code of the service, and marks it as \emph{rejected} if it performs worse;
+  \item registers the new version with its hash and metrics, waiting for the administrator's approval.
+\end{enumerate}
+
+An approved version is activated by changing the configured version and hash and restarting the instances; since the previous versions are kept in the registry, a rollback follows the same procedure.
+
+\subsection{Rationale of the split}
+
+The separation follows from the different profiles of the three components. The frontend and the backend must answer quickly and scale with the number of users, while the retraining is rare, slow and resource-intensive, and must not take CPU and memory away from the instances that serve requests. Keeping the training libraries out of the backend also makes it lighter and reduces its attack surface, and limiting each component to the data it actually needs reduces the impact of a compromise. Finally, the three components can be updated independently, so that a new model or a change in the interface does not require redeploying the whole platform. This decomposition is the basis of the containerization described in the next section, where each component becomes a separate image.
+
+\newpage
+\section{WP2 - Containerization and Vulnerability Analysis}
+\subsection{Container architecture}
+
+The last level of the design maps the logical architecture onto the containers that run it. Each container hosts a single component with a single responsibility, and the way the containers are connected reproduces, on a smaller scale, the security zones of Section~7.2 (Figure~\ref{fig:container-arch}). The same layout is used on Docker Desktop in WP2 and is carried over to the Kubernetes cluster in WP3.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  box/.style={draw, rounded corners=2pt, align=center, minimum width=2.3cm, minimum height=1.1cm, fill=white},
+  job/.style={box, dashed},
+  vol/.style={draw, cylinder, shape border rotate=90, aspect=0.25, minimum width=1.5cm, minimum height=0.9cm, align=center, fill=white, font=\sffamily\scriptsize},
+  net/.style={draw, rounded corners=6pt, inner sep=10pt},
+  flow/.style={-{Stealth[length=2.2mm]}, thick},
+  mount/.style={densely dotted, thick},
+  lbl/.style={font=\sffamily\scriptsize, align=center}
+]
+  % containers
+  \node[box, fill=gray!8] (browser) at (0,0) {Browser\\(doctor / admin)};
+  \node[box] (frontend) at (4.5,0) {\textbf{frontend}\\NGINX};
+  \node[box] (api) at (8.8,0) {\textbf{api}\\FastAPI};
+  \node[box] (db) at (13.1,0) {\textbf{db}\\PostgreSQL};
+  \node[job] (retrain) at (11.3,-2.6) {\textbf{retrain}\\one-shot job};
+  \node[job] (tools) at (14.8,-2.6) {\textbf{tools}\\one-shot scripts};
+
+  % volumes
+  \node[vol] (pgdata) at (13.1,2.4) {pgdata};
+  \node[vol] (models) at (8.8,-4.7) {models};
+
+  % networks
+  \begin{scope}[on background layer]
+    \node[net, fill=blue!4, draw=blue!60!black, dashed, fit=(frontend)(api), inner ysep=18pt] (edge) {};
+    \node[net, fill=orange!6, draw=orange!70!black, fit=(api)(db)(retrain)(tools), inner ysep=14pt] (data) {};
+  \end{scope}
+  \node[lbl, anchor=north west, text=blue!60!black] at (edge.north west) {\textbf{edge} network};
+  \node[lbl, anchor=north east, text=orange!70!black] at (data.north east) {\textbf{data} network (internal, no Internet)};
+
+  % traffic
+  \draw[flow] (browser) -- node[lbl, above] {HTTP} node[lbl, below] {port 8080} (frontend);
+  \draw[flow] (frontend) -- node[lbl, above] {/api/*, health} node[lbl, below] {api:8000} (api);
+  \draw[flow] (api) -- node[lbl, above] {SQL, 3 users} node[lbl, below] {db:5432} (db);
+  \draw[flow] (retrain) -- node[lbl, left, pos=0.45] {SQL} (db);
+  \draw[flow] (tools) -- node[lbl, right, pos=0.45] {SQL} (db);
+
+  % volume mounts
+  \draw[mount] (db) -- (pgdata);
+  \draw[mount] (api) -- node[lbl, left, pos=0.82] {read-only} (models);
+  \draw[mount] (retrain.south) |- node[lbl, above, pos=0.75] {read-write} (models.east);
+  \draw[mount] (tools.south) |- (models.east);
+\end{tikzpicture}%
+}
+\caption{Container architecture: containers (solid: long-running, dashed: one-shot), networks and volumes (dotted lines are volume mounts).}
+\label{fig:container-arch}
+\end{figure}
+
+\paragraph{The containers.} The platform is split into five containers, built from three images.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\ttfamily}p{1.8cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+\textbf{\rmfamily Container} & \textbf{Image} & \textbf{Role} & \textbf{Life cycle}\\
+\midrule
+frontend & NGINX (unprivileged) & Serves the static single-page app and forwards the API calls to the backend & Long-running, replicable\\
+api & Python, FastAPI & REST API: authentication, authorization, clinical records, inference, monitoring & Long-running, replicable\\
+db & PostgreSQL 17 & Hosts the Credentials, Patients and Log databases & Long-running, stateful\\
+retrain & Python, scikit-learn & Trains, validates and registers a candidate model & One-shot, on demand\\
+tools & Same image as retrain & Database setup, schema migrations, model registration & One-shot, on demand\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Why this organization.} The split follows four criteria.
+
+\begin{itemize}[leftmargin=*]
+  \item \emph{One component, one image.} Each image carries only the dependencies of its own component. The \texttt{api} image contains only what inference needs at run time (NumPy), while scikit-learn and pandas exist only in the \texttt{retrain} image. The serving containers are therefore smaller, start faster and expose a smaller attack surface, and each container gets resource limits that fit its profile: an API replica is capped at 1 CPU and 768~MB, while the retraining job may use 2 CPUs and 2~GB without taking them away from the replicas that serve requests.
+  \item \emph{Stateless serving, concentrated state.} The \texttt{frontend} and \texttt{api} containers keep no state, so any number of identical replicas can be started or stopped: they are the service instances that the scaling listener resizes in the logical architecture. All persistent state lives in two named volumes: \texttt{pgdata} for the databases and \texttt{models} for the model artifacts. The \texttt{models} volume is mounted read-only in \texttt{api} and read-write only in \texttt{retrain} and \texttt{tools}, so a serving container can load a model but can never alter one.
+  \item \emph{Long-running services versus one-shot jobs.} The \texttt{retrain} and \texttt{tools} containers are not started with the rest of the platform: they are launched on demand and exit when their work is done. The retraining is rare, slow and resource-intensive, and must not take CPU and memory permantly away from the instances. Running the training in its own short-lived container, rather than as a process inside the API, means that a slow or failed training never affects the service, and it maps naturally onto a Kubernetes Job in WP3. 
+that serve requests.
+  \item \emph{One database server, three databases.} The three stores of the data tier are separate databases on the same PostgreSQL container, each reached by its own user with the minimum privileges. The separation required by the logical architecture is kept at the level of databases and users, while a single server keeps the deployment simple.
+\end{itemize}
+%====================================================================
+%====================================================================
+\newpage
+\subsection{Vulnerability Analysis}
+\label{sec:wp2}
+
+The three images of Section~7.3 (\texttt{api}, \texttt{retrain}, which is also used by \texttt{tools}, and \texttt{frontend}) were analyzed with Docker Scout before and after a round of remediation. This section reports the method, the starting point, the fixes applied and the comparison between the two versions; the residual findings and the policies that are still not met close the section.
+
+
+
+
+
+\subsubsection{Starting point}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{3.4cm} r r c c c c@{}}
+\toprule
+\textbf{Image} & \textbf{Base image} & \textbf{Size} & \textbf{Pkgs} & \textbf{C / H / M / L} & \textbf{Fix. C+H} & \textbf{Health} & \textbf{Policies}\\
+\midrule
+\texttt{api}      & \texttt{python:3.12-slim} & 89 MB  & 156 & 0 / 6 / 6 / 40   & 5  & C (56\%) & 4/7\\
+\texttt{retrain}  & \texttt{python:3.12-slim} & 207 MB & 202 & 0 / 6 / 6 / 40   & 5  & C (56\%) & 4/7\\
+\texttt{frontend} & \texttt{nginxinc/nginx-\allowbreak unprivileged:\allowbreak 1.30-alpine} & 26 MB & 86 & 14 / 38 / 24 / 5 & 52 & D (33\%) & 3/7\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Backend images.} The \texttt{api} and \texttt{retrain} images share the base image and the same operating-system packages, so they have the same findings. None of them is in the Python dependencies: no PyPI package has a known vulnerability. All five fixable high vulnerabilities are in two system libraries inherited from Debian~13: OpenSSL \texttt{3.5.9-1\textasciitilde deb13u1} (three high CVEs) and glibc \texttt{2.41-12+deb13u5} (two high CVEs), both already fixed in the Debian security repository, by versions \texttt{3.5.10-1\textasciitilde deb13u1} and \texttt{2.41-12+deb13u6} respectively. Docker Scout reported the base image as \emph{up to date}: the latest \texttt{python:3.12-slim} had not yet been rebuilt with the patched packages, so pulling it again would not have solved anything.
+
+\paragraph{Frontend image.} The situation of the frontend was much worse, and entirely inherited from its base image: all 81 vulnerabilities, including 14 critical, come from the base image \texttt{nginxinc/\allowbreak nginx-unprivileged:\allowbreak 1.30-alpine} (Alpine~3.24), and two of them are flagged as \emph{high-profile}. The breakdown by package shows where they are:
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l c p{8.2cm}@{}}
+\toprule
+\textbf{Package} & \textbf{C / H / M / L} & \textbf{Needed to serve a static single-page app?}\\
+\midrule
+\texttt{curl}, \texttt{libcurl} & 7 / 17 / 0 / 0 & No: HTTP client, never used by NGINX\\
+\texttt{nginx} 1.30.6           & 5 / 1 / 10 / 0 & Yes: fixed in 1.30.7--1.30.9\\
+\texttt{openssl}                & 0 / 9 / 3 / 0  & Yes (TLS library): fixed in 3.5.10\\
+\texttt{expat}                  & 0 / 4 / 3 / 0  & No: XML parser\\
+\texttt{libxslt}, \texttt{libxml2} & 0 / 4 / 8 / 5 & No: pulled in by the XSLT dynamic module\\
+\texttt{zlib}, \texttt{brotli}  & 2 / 1 / 0 / 0  & \texttt{zlib} yes, \texttt{brotli} no\\
+\texttt{busybox}, \texttt{musl} & 0 / 2 / 0 / 0  & Yes (base system)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+
+\subsubsection{Remediation}
+
+\paragraph{Backend images: patching the operating-system packages.} Docker Scout suggested moving to \texttt{python:alpine} or to \texttt{python:3.15-slim}. Both were discarded: the first replaces glibc with musl and changes the Python runtime, the second changes the minor version of the interpreter (3.12 to 3.15); in both cases the scientific stack (NumPy, scikit-learn) and the serialized model would have to be validated again, and \texttt{3.15-slim} would still carry two high vulnerabilities. The base image was kept and the Debian packages of the image were upgraded at build time to the versions of the Debian security repository. The comparison report confirms a targeted change: 12 packages upgraded in \texttt{api} (glibc with \texttt{libc6} and \texttt{libc-bin}, OpenSSL with \texttt{libssl3t64} and its legacy provider, \texttt{libzstd}, and the \texttt{shadow}, \texttt{passwd} and \texttt{login.defs} packages) and 13 in \texttt{retrain}, the only additional one being the Python package \texttt{narwhals} (2.30.0 to 2.31.0); no package added or removed, and the application dependencies unchanged.
+
+\paragraph{Frontend image: a minimal base image.} The frontend image was rebuilt on \texttt{alpine:3} (Alpine~3.25), installing only the \texttt{nginx} package (1.30.9) from the Alpine repository, without dynamic modules. The configuration keeps the properties of the unprivileged image that the rest of the platform relies on:
+
+\begin{itemize}[leftmargin=*]
+  \item a custom \texttt{nginx.conf} writes the PID file and all temporary files under \texttt{/tmp} and the logs to standard output and error, so the container still runs with a read-only root filesystem and a \texttt{tmpfs} on \texttt{/tmp}, as required by the container hardening defined in \texttt{compose.yaml};
+  \item the process runs as the unprivileged \texttt{nginx} user of the Alpine package (\texttt{100:101}) and listens on port 8080;
+  \item the entrypoint script of the official image, which rewrites the configuration at startup through \texttt{envsubst}, is removed: NGINX is the first process of the container (\texttt{nginx -e stderr -g "daemon off;"}), and the \texttt{gettext} package that provided \texttt{envsubst} disappears as well.
+\end{itemize}
+
+\subsubsection{Results: before and after}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l c c r r c c@{}}
+\toprule
+\textbf{Image} & \textbf{C / H / M / L} & \textbf{Change} & \textbf{Size} & \textbf{Pkgs} & \textbf{Health} & \textbf{Policies}\\
+\midrule
+\texttt{api}      & 0 / 1 / 1 / 27 & $-$23 & 100 MB (+11) & 156 & B (78\%) & 5/7\\
+\texttt{retrain}  & 0 / 1 / 1 / 27 & $-$23 & 218 MB (+11) & 202 & B (78\%) & 5/7\\
+\texttt{frontend} & 0 / 0 / 0 / 0  & $-$81 & 5 MB ($-$21) & 22 ($-$64) & B (78\%) & 5/7\\
+\midrule
+\textbf{Total}    & 0 / 2 / 2 / 54 & $-$127 & & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=0.82\textwidth, height=6.2cm,
+  bar width=16pt,
+  enlarge x limits=0.25,
+  ymin=0, ymax=62,
+  symbolic x coords={api, retrain, frontend},
+  xtick=data,
+  xticklabel style={font=\ttfamily\small},
+  ylabel={Critical + high vulnerabilities},
+  ylabel style={font=\small, color=black!65},
+  yticklabel style={font=\small, color=black!65},
+  ymajorgrids, major grid style={black!12},
+  axis line style={black!30},
+  y axis line style={draw=none},
+  tick style={draw=none},
+  nodes near coords,
+  every node near coord/.append style={font=\small, color=black},
+  legend style={draw=none, font=\small, at={(0.03,0.97)}, anchor=north west, legend columns=1},
+  legend image code/.code={\draw[#1, draw=none] (0cm,-0.1cm) rectangle (0.3cm,0.12cm);},
+]
+\addplot[fill=scoutbefore, draw=white, line width=1pt] coordinates {(api,6) (retrain,6) (frontend,52)};
+\addplot[fill=scoutafter, draw=white, line width=1pt] coordinates {(api,1) (retrain,1) (frontend,0)};
+\legend{Before (0.1.0), After (0.1.1)}
+\end{axis}
+\end{tikzpicture}
+\caption{Critical and high vulnerabilities per image, before and after the remediation (Docker Scout).}
+\label{fig:scout-before-after}
+\end{figure}
+
+Across the three images the number of known vulnerabilities fell from 185 to 58 ($-$69\%), and the critical and high ones from 64 to 2 ($-$97\%); no image has fixable critical or high vulnerabilities any more (Figure~\ref{fig:scout-before-after}).
+
+\begin{itemize}[leftmargin=*]
+  \item \emph{api and retrain.} Each image lost 23 vulnerabilities (5 high, 5 medium, 13 low): 8 in glibc, 13 in OpenSSL, one in \texttt{libzstd} and one in \texttt{shadow}. The policy on fixable critical and high vulnerabilities is now met and the health score rises from C (56\%) to B (78\%). After the fix the images have fewer vulnerabilities than their own base image (0/6/11/41), which is still unpatched. The cost is 11~MB per image, the layer holding the upgraded packages.
+  \item \emph{frontend.} All 81 vulnerabilities are gone, together with 64 of the 86 packages (the 22 that remain are the Alpine base system, OpenSSL, PCRE2, zlib and NGINX itself). The image shrinks from 26~MB to 5~MB ($-$81\%), the two high-profile vulnerabilities disappear, and the packages under a copyleft license fall from 35 to 12; the health score goes from D (33\%) to B (78\%) and three policies improve.
+\end{itemize}
+
+
+
+
+
+%====================================================================
+
+\newpage
+\nocite{erl2023}
+\begin{thebibliography}{9}
+
+\bibitem{erl2023}
+T.~Erl and E.~Monroy,
+\emph{Cloud Computing: Concepts, Technology, Security, and Architecture},
+The Pearson Service Technology Series from Thomas Erl,
+Pearson, 2023.
+
+\end{thebibliography}
+
+\end{document}

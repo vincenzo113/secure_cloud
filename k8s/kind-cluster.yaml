@@ -1,0 +1,21 @@
+# Local cluster (WP3): one control-plane node and two workers, each a container of Docker Desktop.
+# Created by scripts/k8s-up.ps1, which runs kind from the repository root (the relative hostPath depends on it).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: secure-cloud
+nodes:
+  - role: control-plane            # tainted: no application pod runs here
+    # The only ports reachable from the host, on loopback: 80 and 443, as required to the external firewall.
+    # They reach the NodePorts of the ingress controller, which kube-proxy spreads over its replicas.
+    extraPortMappings:
+      - {listenAddress: 127.0.0.1, hostPort: 80, containerPort: 30080, protocol: TCP}
+      - {listenAddress: 127.0.0.1, hostPort: 443, containerPort: 30443, protocol: TCP}
+  # The model store must be readable from every worker (ReadWriteMany), which kind's default StorageClass does not
+  # offer: the same folder of the host is mounted on both workers (see app/storage.yaml).
+  - role: worker
+    extraMounts: [{hostPath: .k8s-data/models, containerPath: /mnt/models}]
+  - role: worker
+    extraMounts: [{hostPath: .k8s-data/models, containerPath: /mnt/models}]
+networking:
+  podSubnet: 10.244.0.0/16         # FORWARDED_ALLOW_IPS in app/kustomization.yaml depends on it
+  serviceSubnet: 10.96.0.0/16

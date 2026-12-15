@@ -1,0 +1,34 @@
+# Model store: written by the retraining job, read by the API replicas on every node (ReadWriteMany).
+# kind only: the volume is the folder that kind-cluster.yaml mounts on both workers. On a real cluster delete the
+# PersistentVolume and set the storageClassName of a shared file system (NFS, EFS, Azure Files).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: secure-cloud-models
+spec:
+  storageClassName: models
+  capacity: {storage: 1Gi}
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  hostPath: {path: /mnt/models, type: Directory}
+  claimRef: {namespace: secure-cloud, name: models}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: models
+  namespace: secure-cloud
+spec:
+  storageClassName: models
+  accessModes: [ReadWriteMany]
+  resources: {requests: {storage: 1Gi}}
+---
+# Disaster recovery storage: dumps of credentials_db and patients_db (CronJob db-backup)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-backup
+  namespace: secure-cloud
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 2Gi}}

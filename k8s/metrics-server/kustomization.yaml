@@ -1,0 +1,12 @@
+# CPU and memory usage of the pods: the input of the HorizontalPodAutoscaler ("instances monitoring").
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.1/components.yaml
+patches:
+  # kind only: its kubelets use self-signed certificates. Remove on a real cluster.
+  - target: {kind: Deployment, name: metrics-server}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --kubelet-insecure-tls

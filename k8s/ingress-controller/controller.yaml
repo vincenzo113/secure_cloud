@@ -1,0 +1,133 @@
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: nginx
+spec:
+  controller: nginx.org/ingress-controller
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: nginx-ingress
+data:
+  server-tokens: "False"          # no NGINX version in the responses
+  ssl-protocols: "TLSv1.2 TLSv1.3"
+  worker-processes: "2"           # "auto" counts the CPUs of the node, not the limit of the container
+---
+# NodePort: kind maps 80/443 of the host on these ports. On a cloud provider: type LoadBalancer (which adds the
+# external load balancer) and externalTrafficPolicy: Local, so that NGINX sees the real address of the clients. With
+# the port mapping of kind every client already appears with one address, and per-IP limits are shared by all.
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-ingress
+  namespace: nginx-ingress
+spec:
+  type: NodePort
+  selector: {app: nginx-ingress}
+  ports:
+    - {name: http, port: 80, targetPort: http, nodePort: 30080}
+    - {name: https, port: 443, targetPort: https, nodePort: 30443}
+---
+# Two active replicas on different nodes (active-active), each able to take the whole peak
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-ingress
+  namespace: nginx-ingress
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: nginx-ingress}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels:
+        app: nginx-ingress
+        app.kubernetes.io/name: nginx-ingress
+    spec:
+      serviceAccountName: nginx-ingress
+      automountServiceAccountToken: true        # the controller watches the Kubernetes API
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile: {type: RuntimeDefault}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: nginx-ingress}
+          matchLabelKeys: [pod-template-hash]
+      tolerations: # replaced 30 s after a node failure, not after the default 5 min
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      initContainers:                           # writable copy of /etc/nginx: the root filesystem is read-only
+        - name: copy-config
+          image: nginx/nginx-ingress:5.8.2
+          command: ["cp", "-dR", "/etc/nginx/.", "/mnt/etc"]
+          securityContext: &hardening
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 64Mi}
+          volumeMounts:
+            - {name: etc, mountPath: /mnt/etc}
+      containers:
+        - name: nginx-ingress
+          image: nginx/nginx-ingress:5.8.2
+          args:
+            - -nginx-configmaps=$(POD_NAMESPACE)/nginx-config
+            - -watch-namespace=nginx-ingress,secure-cloud    # application Services are in secure-cloud ...
+            - -watch-secret-namespace=nginx-ingress          # ... its Secrets are never read
+            - -enable-telemetry-reporting=false
+          env:
+            - name: POD_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+          ports:
+            - {name: http, containerPort: 80}
+            - {name: https, containerPort: 443}
+            - {name: readiness, containerPort: 8081}
+          readinessProbe:
+            httpGet: {path: /nginx-ready, port: readiness}
+            periodSeconds: 2
+          lifecycle:
+            preStop: {sleep: {seconds: 5}}      # kube-proxy removes the endpoint before NGINX stops
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL], add: [NET_BIND_SERVICE]}     # ports 80/443 without root
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          volumeMounts:
+            - {name: etc, mountPath: /etc/nginx}
+            - {name: cache, mountPath: /var/cache/nginx}
+            - {name: lib, mountPath: /var/lib/nginx}
+            - {name: log, mountPath: /var/log/nginx}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: etc, emptyDir: {}}
+        - {name: cache, emptyDir: {}}
+        - {name: lib, emptyDir: {}}
+        - {name: log, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: nginx-ingress
+  namespace: nginx-ingress
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: nginx-ingress}

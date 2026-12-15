@@ -1,0 +1,7 @@
+# Database setup, run by scripts/k8s-up.ps1 after k8s/app. Separate because a Job cannot be modified once created:
+# the script deletes and recreates it. Every step is idempotent.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [job.yaml]
+images:
+  - {name: secure-cloud/retrain, newTag: 0.1.0}

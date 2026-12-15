@@ -1,0 +1,110 @@
+# Cloud service instances: identical stateless replicas, each with the model in memory.
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: secure-cloud
+spec:
+  selector: {app: api}
+  ports: [{port: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: secure-cloud
+spec:                              # "replicas" is absent on purpose: it belongs to the HorizontalPodAutoscaler
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: {app: api}
+  strategy:                        # a new pod must be ready before an old one is stopped: no capacity loss
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: api, db-client: "true"}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: api}
+          matchLabelKeys: [pod-template-hash]
+      tolerations:                 # replaced 30 s after a node failure, not after the default 5 min
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: api
+          image: secure-cloud/api
+          envFrom:
+            - configMapRef: {name: backend-config}
+            - configMapRef: {name: active-model}
+            - secretRef: {name: api-secrets}       # no migrator, retraining or superuser password
+          ports: [{name: http, containerPort: 8000}]
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:          # model loaded and databases reachable: only then the pod receives traffic
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          livenessProbe:           # the process answers: a database outage must not restart the replicas
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          lifecycle:
+            preStop: {sleep: {seconds: 5}}         # NGINX removes the endpoint before Uvicorn stops
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {cpu: "1", memory: 768Mi}
+          volumeMounts:
+            - {name: models, mountPath: /models, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: models, persistentVolumeClaim: {claimName: models}}
+        - {name: tmp, emptyDir: {sizeLimit: 16Mi}}
+---
+# Automated scaling listener
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+  namespace: secure-cloud
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: api}
+  minReplicas: 3                   # one node can fail and the service keeps at least one replica
+  maxReplicas: 8                   # more replicas need a larger max_connections (postgres.yaml)
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{type: Pods, value: 2, periodSeconds: 15}]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{type: Pods, value: 1, periodSeconds: 60}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api
+  namespace: secure-cloud
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels: {app: api}

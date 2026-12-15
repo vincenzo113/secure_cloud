@@ -1,0 +1,76 @@
+# Public entry point: TLS termination, rate limiting and routing. These objects are in the namespace of the ingress
+# controller, with the certificate, so the controller needs no access to the Secrets of the application.
+apiVersion: k8s.nginx.org/v1
+kind: Policy
+metadata:
+  name: rate-limit
+  namespace: nginx-ingress
+spec:
+  rateLimit:                       # per client address and per controller replica (the counters are not shared);
+    key: ${binary_remote_addr}     # the whole service is sized for 5,000 req/min = 84 r/s
+    rate: 100r/s
+    burst: 100
+    noDelay: true
+    zoneSize: 10M
+    rejectCode: 429
+---
+# Login: each attempt costs an Argon2 hash (64 MiB and tens of ms of CPU), so a flood must stop at the perimeter.
+# The limits per address and per username of the API (10/min) remain the protection against password guessing.
+apiVersion: k8s.nginx.org/v1
+kind: Policy
+metadata:
+  name: rate-limit-login
+  namespace: nginx-ingress
+spec:
+  rateLimit:
+    key: ${binary_remote_addr}
+    rate: 60r/m
+    burst: 10
+    noDelay: true
+    zoneSize: 10M
+    rejectCode: 429
+---
+apiVersion: k8s.nginx.org/v1
+kind: VirtualServer
+metadata:
+  name: secure-cloud
+  namespace: nginx-ingress
+spec:
+  ingressClassName: nginx
+  host: secure-cloud.localhost     # *.localhost is always the local machine; replace with the real domain
+  tls:
+    secret: secure-cloud-tls
+    redirect: {enable: true}       # HTTP -> HTTPS
+  policies: [{name: rate-limit}]
+  upstreams:
+    - name: api
+      service: secure-cloud/api
+      port: 8000
+      lb-method: least_conn
+      keepalive: 32
+      client-max-body-size: 128k   # outer bound: the API enforces 64 KiB
+      connect-timeout: 3s
+      read-timeout: 30s
+      send-timeout: 30s
+    - name: frontend
+      service: secure-cloud/frontend
+      port: 8080
+      client-max-body-size: 1k
+      connect-timeout: 3s
+  routes:
+    - path: =/api/v1/auth/login
+      policies: [{name: rate-limit-login}]
+      action: &api
+        proxy:
+          upstream: api
+          requestHeaders:          # overwritten, never appended: the client cannot forge its address
+            set:
+              - {name: X-Forwarded-For, value: "${remote_addr}"}
+    - path: /api/
+      action: *api
+    - path: =/readyz               # status badge of the web page; /healthz stays internal
+      action: *api
+    - path: =/version
+      action: *api
+    - path: /
+      action: {pass: frontend}

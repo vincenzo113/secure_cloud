@@ -105,6 +105,10 @@ class Settings(BaseSettings):
     monitor_min_samples: int = Field(default=20, ge=1)         # no accuracy alarm with fewer confirmed cases
     metrics_default_hours: int = Field(default=24, ge=1, le=24 * 90)   # latency / error-rate period
 
+    # --- polling agent (python -m app.jobs.poll) ---
+    poll_url: str = "http://127.0.0.1:8000/readyz"             # in Kubernetes: the readiness URL of the API Service
+    poll_interval_s: float = Field(default=10.0, ge=1)         # N << 3 minutes, the target mean outage
+
     # --- authentication ---
     jwt_secret: SecretStr | None = None            # HMAC key of the access tokens (>= 32 bytes), required
     jwt_key_id: str = "k1"                         # 'kid' header of the tokens signed with jwt_secret

@@ -362,3 +362,7 @@ token di Docker Hub in sola lettura. Senza, il workflow si ferma al login.
 | `api` unhealthy, `*_db: fail` | password in `secrets/backend.env` non allineate al database: rilanciare `setup_db.py` |
 | `PermissionError` su `/app/backend/.env` (host Linux) | il file montato deve essere scrivibile dall'uid 10001 del container |
 | build: `No matching distribution … (from --only-binary)` | un pacchetto non ha la wheel per Linux: togliere il flag e aggiungere `build-essential` solo allo stadio di build |
+
+## 12. Kubernetes (WP3)
+
+Avvio, operazioni, test di carico e limiti sono in [`k8s/README.md`](../../k8s/README.md).

@@ -10,3 +10,5 @@ __pycache__/
 .claude/
 # container secrets (compose.yaml): PostgreSQL superuser and application secrets, never versioned
 /secrets/
+# local Kubernetes cluster (k8s/kind-cluster.yaml): model store and load-test files
+/.k8s-data/

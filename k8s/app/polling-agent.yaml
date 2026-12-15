@@ -1,0 +1,58 @@
+# Polling agent: samples the service every 10 s and writes the result to log_db (SLA evidence).
+# Two replicas, active-passive: only the one holding a lock in log_db samples (backend/app/jobs/poll.py).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: polling-agent
+  namespace: secure-cloud
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: polling-agent}
+  template:
+    metadata:
+      labels: {app: polling-agent, db-client: "true"}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: polling-agent}
+          matchLabelKeys: [pod-template-hash]
+      tolerations:
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 30}
+      containers:
+        - name: polling-agent
+          image: secure-cloud/api
+          command: [python, -m, app.jobs.poll]
+          envFrom:
+            - configMapRef: {name: backend-config}
+          env:                     # insert-only user of log_db: no access to clinical data or credentials
+            - name: LOG_APP_PASSWORD
+              valueFrom: {secretKeyRef: {name: api-secrets, key: LOG_APP_PASSWORD}}
+          livenessProbe:           # the file is touched at every cycle
+            exec:
+              command: [python, -c, "import os,sys,time; sys.exit(time.time() - os.path.getmtime('/tmp/poll-alive') > 60)"]
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 25m, memory: 96Mi}
+            limits: {cpu: 250m, memory: 192Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {sizeLimit: 1Mi}}
